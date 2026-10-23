@@ -171,10 +171,18 @@ card layout counts it, so the bottom and top distances stay equal."
     (setf (etaf-value (etaf-screensaver--presentation-canvas owner)) background)
     (etaf-screensaver--paint-echo owner background)))
 
+(defun etaf-screensaver--page-repeat-p (owner item)
+  "Return non-nil when ITEM repeats OWNER's current running page."
+  (equal item (etaf-screensaver--session-item
+               (etaf-screensaver--presentation-session owner))))
+
 (defun etaf-screensaver--read-ahead (owner now)
   "Give OWNER's next queued page one bounded metadata chunk at time NOW.
-Peek only: no scene creation, playlist expansion, RNG advance or extra timer."
+Peek only: no scene creation, playlist expansion, RNG advance or extra timer.
+A repeated page keeps the running work, so it needs no preparation."
   (when (and (etaf-screensaver--presentation-queue owner)
+             (not (etaf-screensaver--page-repeat-p
+                   owner (car (etaf-screensaver--presentation-queue owner))))
              (<= (- (etaf-screensaver--presentation-deadline owner) now) 6))
     (let* ((item (etaf-screensaver--session-item
                   (etaf-screensaver--presentation-session owner)))
@@ -212,11 +220,15 @@ Peek only: no scene creation, playlist expansion, RNG advance or extra timer."
         (etaf-screensaver--frames-prepare-finish preparation)))
     (pop (etaf-screensaver--presentation-queue owner))
     (cl-incf (etaf-screensaver--presentation-index owner))
-    (etaf-screensaver--session-select
-     (etaf-screensaver--presentation-session owner) item
-     (+ (etaf-screensaver--presentation-seed owner) (etaf-screensaver--presentation-index owner))
-     (etaf-screensaver--presentation-transition-duration owner))
-    (etaf-screensaver--canvas-face owner)
+    (unless (etaf-screensaver--page-repeat-p owner item)
+      (etaf-screensaver--session-select
+       (etaf-screensaver--presentation-session owner) item
+       (+ (etaf-screensaver--presentation-seed owner) (etaf-screensaver--presentation-index owner))
+       (etaf-screensaver--presentation-transition-duration owner))
+      (etaf-screensaver--canvas-face owner))
+    ;; A repeated page continues the running work instead of recreating it.
+    ;; Stateful scenes keep their positions and recorded works keep playing,
+    ;; so a single-work loop has no reset seam or read/decoder stall.
     (setf (etaf-screensaver--presentation-deadline owner) (+ now (plist-get item :duration)))))
 
 (defun etaf-screensaver--arm-frame (owner)

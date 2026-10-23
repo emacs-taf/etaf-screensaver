@@ -53,6 +53,9 @@
           (etaf-screensaver-stop)
           (etaf-screensaver-stop)
           (should-not (buffer-live-p buffer))))
+      ;; ETAF schedules one immediate refit when it fits the application.
+      ;; Let that provider cleanup run before comparing inventories.
+      (sit-for 0.02)
       (let ((restored (window-configuration-equal-p configuration (current-window-configuration)))
             (new-timers (cl-set-difference timer-list timers))
             (new-processes (cl-set-difference (process-list) processes)))
@@ -156,6 +159,31 @@
         (should (plist-get status :active))
         (should (>= (plist-get status :index) 2))
         (should (eq (plist-get status :scene) 'matrix))))))
+
+(ert-deftest etaf-screensaver-tests-repeated-page-continues ()
+  "A repeated page keeps the running work instead of resetting its state."
+  (etaf-screensaver-tests--clean
+    (etaf-screensaver-define-scene etaf-screensaver-tests-counter
+      :title "Counter"
+      :frame-rate 30
+      :create (lambda (_context) (list :count 0))
+      :step (lambda (state _context)
+              (setf (plist-get state :count) (1+ (plist-get state :count))))
+      :render (lambda (state _context)
+                (format "count=%d" (plist-get state :count))))
+    (let ((buffer (etaf-screensaver-start
+                   '(:scene etaf-screensaver-tests-counter :duration 0.2))))
+      (let ((deadline (+ (float-time) 3)))
+        (while (and (< (float-time) deadline)
+                    (< (or (plist-get (etaf-screensaver-status) :index) 0) 3))
+          (sleep-for 0.01)))
+      (let ((status (etaf-screensaver-status)))
+        (should (>= (plist-get status :index) 3))
+        (should (eq (plist-get status :scene) 'etaf-screensaver-tests-counter))
+        (should (> (plist-get status :ticks) 6))
+        (should (string-match
+                 (format "count=%d" (plist-get status :ticks))
+                 (etaf-screensaver-tests--text buffer)))))))
 
 (ert-deftest etaf-screensaver-tests-unicode-and-seeded-particles ()
   "Canvas publication preserves Unicode and seeded particle initialization."
@@ -288,6 +316,8 @@
            (timers (copy-sequence timer-list))
            (buffer (etaf-screensaver-start 'matrix)))
       (kill-buffer buffer)
+      ;; Let ETAF's immediate refit cleanup run, as in the explicit stop test.
+      (sit-for 0.02)
       (let ((status (etaf-screensaver-status))
             (restored (window-configuration-equal-p configuration (current-window-configuration)))
             (remaining (cl-set-difference timer-list timers)))

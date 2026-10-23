@@ -4,6 +4,17 @@
 
 ### Changed
 
+- A page that repeats the same work continues that work instead of recreating
+  its scene. Particle fields, scrolling text and recorded works keep running,
+  so a single-work program loops without a reset seam or a read/decoder stall.
+- The bubble and Su Shi ink recordings drop their blank lead-in frames, so
+  their loops start editing text instead of pausing on an empty canvas.
+  `scripts/trim-recording.py` now reads and writes TTEREC directly and can
+  trim that lead with `--skip-blank-lead`.
+- Enlarged recorded text keeps the work's transient glyphs beside the subject.
+  It previously dropped every native cell between the enlarged subject's
+  margins, leaving effects such as bubbles and rain blank for part of a loop.
+
 - Presentations run on the ETAF application runtime and require etaf 0.3.0 and
   etaf-ui 0.2.0. The scene background follows the current page through the
   application canvas, and killing the presentation buffer releases it.

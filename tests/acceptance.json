@@ -10,6 +10,16 @@
   "support": [],
   "cases": [
     {
+      "name": "etaf-screensaver-tests-repeated-page-continues",
+      "file": "tests/etaf-screensaver-tests.el",
+      "purpose": "A repeated page keeps the running scene state, so a single-work loop continues its animation instead of restarting it."
+    },
+    {
+      "name": "etaf-screensaver-reel-tests-scaled-transient-kept",
+      "file": "tests/etaf-screensaver-reel-tests.el",
+      "purpose": "An enlarged recorded subject keeps transient glyphs outside its focus visible instead of blanking the work."
+    },
+    {
       "name": "etaf-screensaver-reel-tests-scaled-color-snapshots",
       "file": "tests/etaf-screensaver-reel-tests.el",
       "purpose": "A scaled recording's color-only update preserves the new color and leaves the earlier public buffer snapshot unchanged."

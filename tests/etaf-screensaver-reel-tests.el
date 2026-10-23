@@ -354,6 +354,29 @@
         (etaf-screensaver-stop)
         (delete-file file)))))
 
+(ert-deftest etaf-screensaver-reel-tests-scaled-transient-kept ()
+  "Enlarging the settled subject keeps a transient glyph beside it."
+  (skip-unless (and (display-graphic-p) (image-type-available-p 'svg)))
+  (etaf-screensaver-reel-tests--clean
+    (let ((file (etaf-screensaver-reel-tests--file))
+          (etaf-screensaver-reel-text-scale 3))
+      (unwind-protect
+          (progn
+            (etaf-screensaver-reel-tests--provider
+             'reel-test-transient
+             (vector "A       " "   ETAF " "   ETAF ")
+             8 1 [1.0 1.0 1.0])
+            (etaf-screensaver-register-reel
+             (list :id 'reel-test-transient-text :provider 'reel-test-transient :recording file))
+            (let ((buffer (etaf-screensaver-start
+                           '(:scene reel-test-transient-text :duration 30))))
+              ;; The first frame's A sits left of the final subject.  It must
+              ;; stay visible while the subject is enlarged.
+              (should (string-match-p "A" (etaf-screensaver-reel-tests--text buffer)))
+              (etaf-screensaver-stop)))
+        (etaf-screensaver-stop)
+        (delete-file file)))))
+
 (ert-deftest etaf-screensaver-reel-tests-scaled-color-snapshots ()
   "A color-only text frame changes color without recoloring an older snapshot."
   (etaf-screensaver-reel-tests--clean

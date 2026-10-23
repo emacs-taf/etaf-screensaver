@@ -174,10 +174,30 @@ from the shape's native image so color changes never rebuild its SVG."
         (when (< (hash-table-count paints) 512) (puthash key runs paints))))
     runs))
 
+(defun etaf-screensaver--glyph-compose-row (base runs columns)
+  "Overlay RUNS on BASE row and fit the result to COLUMNS display cells.
+RUNS is a list of (START . TEXT) with nonoverlapping column spans.  Text the
+work already draws in those cells keeps its native size; only the enlarged
+subject replaces it."
+  (let ((position 0) pieces)
+    (dolist (run runs)
+      (when (< position (car run))
+        (push (etaf-screensaver--presentation-crop
+               base (- (car run) position) position)
+              pieces))
+      (push (cdr run) pieces)
+      (setq position (+ (car run) (string-width (cdr run)))))
+    (when (< position columns)
+      (push (etaf-screensaver--presentation-crop base (- columns position) position)
+            pieces))
+    (apply #'concat (nreverse pieces))))
+
 (defun etaf-screensaver--glyph-rows (source focus columns rows scale metrics cache paints subject base)
   "Enlarge SOURCE's FOCUS over BASE, retaining the surrounding animation.
 Fit into COLUMNS by ROWS with SCALE-cell glyphs.  METRICS, bounded shape
-CACHE and styled PAINTS belong to this geometry.  Never alter source rows."
+CACHE and styled PAINTS belong to this geometry.  Never alter source rows.
+Native glyphs outside the focus stay in the enlarged block; only cells the
+subject occupies are replaced."
   (let* ((source-columns (- (nth 2 focus) (nth 0 focus)))
          (source-rows (- (nth 3 focus) (nth 1 focus)))
          (source-left (nth 0 focus))
@@ -189,8 +209,6 @@ CACHE and styled PAINTS belong to this geometry.  Never alter source rows."
          (base (vconcat base))
          (output (make-vector rows nil))
          (ends (make-vector rows left)))
-    (cl-loop for y from top below bottom
-             do (aset output y (list (etaf-screensaver--presentation-crop (aref base y) left))))
     (dotimes (row source-rows)
       (let ((y (+ source-top row)))
         (when (and (>= y 0) (< y (length source)))
@@ -206,18 +224,17 @@ CACHE and styled PAINTS belong to this geometry.  Never alter source rows."
                            (gethash char subject))
                   (let ((runs (etaf-screensaver--glyph-runs char face scale metrics cache paints)))
                     (dotimes (slice scale)
-                      (let* ((y (+ top (* row scale) slice))
-                             (end (aref ends y)))
-                        (when (> x end) (push (make-string (- x end) ?\s) (aref output y)))
-                        (push (aref runs slice) (aref output y))
-                        (aset ends y (+ x span))))))
+                      (let* ((row (+ top (* row scale) slice))
+                             (end (aref ends row)))
+                        (when (>= x end)
+                          (push (cons x (aref runs slice)) (aref output row))
+                          (aset ends row (+ x span)))))))
                 (cl-incf column width)))))))
     (cl-loop for y below rows
-             for parts = (aref output y)
+             for runs = (aref output y)
              collect (if (or (< y top) (>= y bottom)) (aref base y)
-                       (concat (apply #'concat (nreverse parts))
-                               (make-string (- right (aref ends y)) ?\s)
-                               (etaf-screensaver--presentation-crop (aref base y) (- columns right) right))))))
+                       (etaf-screensaver--glyph-compose-row
+                        (aref base y) (nreverse runs) columns)))))
 
 (provide 'etaf-screensaver-glyphs)
 ;;; etaf-screensaver-glyphs.el ends here

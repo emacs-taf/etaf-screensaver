@@ -44,7 +44,7 @@ contents, registrations or seed changes discard that position. Explicit
 program arguments preview a fresh round without replacing the saved position.
 
 ```elisp
-;; One animation, recreated after its duration.
+;; One animation; a repeated page keeps it running.
 (setq etaf-screensaver-program 'donut)
 
 ;; One ordered sequence.
@@ -92,6 +92,12 @@ always applies. It is a ceiling, not a promise of physical refresh frequency.
 A duration must be at most one day, frame rates at most 120, group child/count
 values at most 1000, nesting at most 16 and an expanded round at most 10000
 nodes. These bounds keep erroneous configurations from blocking the editor.
+
+A page that repeats the same work continues that work instead of recreating
+its scene.  Particle fields, scrolling text and recorded works keep their
+current positions, so a single-work program loops without a reset seam and
+without re-reading or re-decoding its recording.  Only a different page starts
+a fresh scene state.
 
 `etaf-screensaver-seed` is nil by default, giving each presentation a new seed.
 An integer reproduces the program choices and initial scene states. Later
@@ -547,10 +553,12 @@ An `.esr` file is ordinary Lisp data and may be written by hand:
 ```
 
 A relative `:recording` resolves against the directory of the `.esr` file.
-Recordings usually end with the resolved text sitting still; run
-`scripts/trim-recording.py animation.tterec` (needs `terminaltexteffects`)
-to keep the moving part plus a short hold and drop the rest, then import the
-trimmed file.  A trimmed work loops its motion instead of freezing, and a
+Recordings usually start with a blank lead-in and end with the resolved text
+sitting still; run `scripts/trim-recording.py animation.tterec
+--skip-blank-lead` to drop that dead lead, and pass `--hold` to keep only a
+short still tail (`--keep-tail` preserves an authored hold).  The tool reads
+and writes TTEREC version 1 directly, so it needs no Terminal Text Effects
+installation; import the trimmed file next.  A trimmed work loops its motion instead of freezing, and a
 reel that knows its frame count registers that length as its natural
 duration so a program plays it once before moving on.  To fit a paper page,
 `scripts/plain-recording.py animation.tterec` drops every colour run, paints
