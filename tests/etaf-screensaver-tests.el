@@ -212,11 +212,13 @@
 (ert-deftest etaf-screensaver-tests-bundled-scenes-run ()
   "All bundled scenes publish autonomous frames without a control surface."
   (etaf-screensaver-tests--clean
-    (dolist (scene '(banner donut falling-sand life matrix plasma quotes snow starfield
-                          tte-beams tte-synthgrid tte-thunderstorm tte-decrypt
-                          tte-fireworks tte-bubbles tte-unstable tte-blackhole
-                          tte-rain tte-vhstape tte-burn tte-ink-snow-mud
-                          tte-ink-rain tte-ink-river equalizer))
+    (dolist (scene '(donut falling-sand matrix plasma snow equalizer
+                          tte-beams tte-synthgrid tte-blackhole tte-fireworks tte-bubbles
+                          tte-ink-snow-mud tte-ink-rain tte-ink-river
+                          poem-qingzhou poem-tiancai poem-lingjue
+                          poem-mingyue poem-qingquan poem-genglou
+                          poem-qingkong poem-chanjuan poem-caiju
+                          poem-luoxia poem-ciqing))
       (ert-info ((format "Scene: %s" scene))
         (let ((buffer (etaf-screensaver-start scene)))
           (let ((deadline (+ (float-time) 1)))
@@ -230,17 +232,24 @@
             (should-not (string-match-p "SPC\|fps\|参数" text)))
           (etaf-screensaver-stop))))))
 
-(ert-deftest etaf-screensaver-tests-banner-rotates-effects ()
-  "A long-running banner rotates its effect and colour without failing."
+(ert-deftest etaf-screensaver-tests-banner-layer-rotates-effects ()
+  "A banner layer rotates its effect and colour without failing."
   (etaf-screensaver-tests--clean
-    (etaf-screensaver-start '(:scene banner :params ((effect-time . 1) (hold . 0))))
+    (etaf-screensaver-register-scene
+     (list :id 'screensaver-tests-banner :title "Banner" :frame-rate 24
+           :layers (list (list :kind 'banner
+                               :art "#####\n#    \n#### \n#    \n#####"
+                               :effects (list 'print 'wipe)
+                               :effect-time 1
+                               :hold 0))))
+    (etaf-screensaver-start 'screensaver-tests-banner)
     (let ((deadline (+ (float-time) 4)))
       (while (and (< (float-time) deadline)
                   (< (or (plist-get (etaf-screensaver-status) :elapsed) 0) 1.2))
         (sleep-for 0.05)))
     (let ((status (etaf-screensaver-status)))
       (should (plist-get status :active))
-      (should (eq (plist-get status :scene) 'banner))
+      (should (eq (plist-get status :scene) 'screensaver-tests-banner))
       (should (> (or (plist-get status :elapsed) 0) 1.0)))
     (etaf-screensaver-stop)))
 
@@ -330,7 +339,7 @@
   (let ((directory (make-temp-file "screensaver-scenes-" t)))
     (unwind-protect
         (progn
-          (dolist (id '(banner donut falling-sand life matrix plasma quotes snow starfield))
+          (dolist (id '(donut falling-sand matrix plasma snow equalizer))
             (should (memq id (etaf-screensaver-scenes))))
           (with-temp-file (expand-file-name "one.esc" directory)
             (insert "(etaf-scene :id test-file :title \"First\" :layers ((:kind field :value 0 :ramp \"Q\")))"))

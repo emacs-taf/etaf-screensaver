@@ -40,7 +40,7 @@ instead of shrinking its characters. No additional Emacs frame is created.
 Keep the same works and choose how they appear:
 
 ```elisp
-(setq etaf-screensaver-program '(:pack ink)
+(setq etaf-screensaver-program '(:pack poems)
       etaf-screensaver-presentation 'card)
 ```
 
@@ -68,7 +68,7 @@ Groups support `sequential`, `shuffle` (each child once per bag) and `random`
 ;; Randomly order two groups; preserve the order inside the first group.
 (setq etaf-screensaver-program
       '(:order shuffle
-        :scenes ((:order sequential :scenes (matrix starfield))
+        :scenes ((:order sequential :scenes (matrix snow))
                  (:order random :count 3 :scenes (snow plasma donut)))))
 
 ;; Scene-specific defaults; a program item can override them.
@@ -77,9 +77,9 @@ Groups support `sequential`, `shuffle` (each child once per bag) and `random`
         (donut :duration 40 :params ((speed . 4) (detail . fine)))))
 ```
 
-The default program rotates four bundled style packs — neon (mesh, beams and
-code flow), space (black holes, lightning, fireworks), ink (dark text on a
-cream page) and ember (warm particles and falling sand). Every selected pack's
+The default program rotates four bundled style packs — neon (beams, grid, a
+colorful equalizer and code rain), space (a black hole and fireworks), poems
+(fourteen famous lines on cream paper) and ember (bubbles and falling sand). Every selected pack's
 works are included. Recordings use their natural duration; a mosaic page holds
 until its longest work ends, looping shorter works. Dismissal remembers the
 current work/page, not an exact frame within it.

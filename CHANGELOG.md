@@ -14,6 +14,12 @@
 - Enlarged recorded text keeps the work's transient glyphs beside the subject.
   It previously dropped every native cell between the enlarged subject's
   margins, leaving effects such as bubbles and rain blank for part of a loop.
+- The bundled catalog now has four focused styles: neon (beams, synth grid,
+  equalizer, code rain), space (black hole, fireworks), poems (fourteen ink
+  lines) and ember (bubbles, falling sand).  The banner, life, quotes and
+  starfield scenes and six near-duplicate Terminal Text Effects recordings
+  are gone.  The `ink` pack became `poems` and no longer contains the
+  equalizer.
 
 - Presentations run on the ETAF application runtime and require etaf 0.3.0 and
   etaf-ui 0.2.0. The scene background follows the current page through the
@@ -21,6 +27,10 @@
 
 ### Added
 
+- Fourteen poem reels share one typewriter-and-ink style.  Each line is typed
+  at the foot of the page, lifted to the centre and held, and the `poems` pack
+  cycles them.  `scripts/bake-poems.py` rebuilds them from `scripts/poems.json`
+  and writes TTEREC directly, so adding a line needs no external tool.
 - Eased page reveals preserve outgoing colors while the next work moves,
   without per-frame image encoding. Configure the duration independently in
   Lisp or Customize; wake input remains available throughout.

@@ -48,7 +48,7 @@
                                      (locate-library "etaf-screensaver-loader")))
        :title "Baked fixture"))
 
-(dolist (scene '(plasma matrix life quotes tte-thunderstorm benchmark-frames))
+(dolist (scene '(plasma matrix snow equalizer tte-blackhole benchmark-frames))
   (taf-benchmark-register
    (format "etaf-screensaver.frame.%s" scene)
    :version 2 :modes '(batch gui) :isolation 'series :impact 'local
@@ -88,7 +88,7 @@ a tiny fixture.  Generate the gallery outside Git with bake-gallery.mjs."
          (boundary (eq playback 'boundary))
          (dwell (if (eq mode 'gui) 24.0 0.8))
          (primed nil)
-         (works '(porcelain-mist orbital-mobile royal-flow luminous-halo))
+         (works '(paper-flock orbital-mobile blueprint kinetic-dots))
          (signatures
           (mapcar
            (lambda (work)

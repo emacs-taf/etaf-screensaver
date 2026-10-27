@@ -162,11 +162,11 @@
   "Importing a recording copies it, writes a reel spec and plays it."
   (etaf-screensaver-reel-tests--clean
     (let* ((directory (make-temp-file "reel-import-" t))
-           (source (expand-file-name "thunderstorm.tterec" directory))
+           (source (expand-file-name "beams.tterec" directory))
            (target (expand-file-name "imported" directory)))
       (unwind-protect
           (progn
-            (copy-file (etaf-screensaver-reel-tests--bundled "thunderstorm.tterec")
+            (copy-file (etaf-screensaver-reel-tests--bundled "beams.tterec")
                        source)
             (let ((report (etaf-screensaver-import-recording source target)))
               (should (eq (plist-get report :status) 'imported))
@@ -174,16 +174,23 @@
               (should (= (plist-get report :width) 80))
               (should (= (plist-get report :height) 24))
               (should (= (plist-get report :frame-rate) 20))
-              (should (= (plist-get report :frame-count) 480))
+              (should (= (plist-get report :frame-count) 322))
               (should (equal (plist-get report :license) "MIT"))
               (should (memq 'truecolor (plist-get report :colors)))
               (should (file-regular-p (plist-get report :output)))
               (should (file-regular-p (plist-get report :recording))))
             (should (= (etaf-screensaver-load-scenes (list target)) 1))
-            (let ((info (etaf-screensaver-scene-info 'tte-thunderstorm)))
-              (should (equal (plist-get info :title) "Terminal Text Effects: thunderstorm"))
+            (let ((info (etaf-screensaver-scene-info 'tte-beams)))
+              (should (equal (plist-get info :title) "Terminal Text Effects: beams"))
               (should (= (plist-get info :frame-rate) 20)))
-            (let ((buffer (etaf-screensaver-start 'tte-thunderstorm)))
+            (let ((buffer (etaf-screensaver-start 'tte-beams)))
+              ;; Beams paints its word well into the recording; wait for it
+              ;; rather than assuming the first frame already shows text.
+              (let ((deadline (+ (float-time) 10)))
+                (while (and (< (float-time) deadline)
+                            (not (string-match-p
+                                  "ETAF" (etaf-screensaver-reel-tests--text buffer))))
+                  (sleep-for 0.05)))
               (should (string-match-p "ETAF" (etaf-screensaver-reel-tests--text buffer)))
               (etaf-screensaver-stop)))
         (delete-directory directory t)))))

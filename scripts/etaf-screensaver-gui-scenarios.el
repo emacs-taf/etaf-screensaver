@@ -38,7 +38,7 @@
                                 (etaf-screensaver-start
                                  (if (eq style 'mosaic)
                                      '(:pack neon :presentation mosaic :duration 60)
-                                   (list :scene (if (eq style 'card) 'tte-ink-river 'tte-thunderstorm)
+                                   (list :scene (if (eq style 'card) 'tte-ink-river 'tte-blackhole)
                                          :presentation style :duration 60)))))
                         (lambda (_context)
                           (let ((status (etaf-screensaver-status)))
@@ -57,7 +57,7 @@
          (setf (etaf-gui-verifier-context-target-buffer context)
                (etaf-screensaver-start
                 (list :presentation style :scenes
-                      '(frames-sample tte-ink-river tte-synthgrid starfield)))))
+                      '(frames-sample tte-ink-river tte-synthgrid snow)))))
        (lambda (_context)
          (let ((status (etaf-screensaver-status)))
            (and (eq (plist-get status :presentation) style)
@@ -71,9 +71,9 @@
        (setf (etaf-gui-verifier-context-target-buffer context)
              (etaf-screensaver-start
               '(:scenes ((:scene tte-ink-river :presentation card)
-                         (:scene starfield :presentation band)
+                         (:scene snow :presentation band)
                          (:presentation mosaic :scenes
-                          (tte-beams tte-synthgrid tte-bubbles tte-thunderstorm)))))))
+                          (tte-beams tte-synthgrid tte-bubbles tte-blackhole)))))))
      (lambda (_context)
        (>= (or (plist-get (etaf-screensaver-status) :index) 0) 3)) 180)
     (etaf-screensaver-gui--action
@@ -163,8 +163,8 @@
             (let ((status (etaf-screensaver-status)))
               (and (eq (plist-get status :scene) scene)
                    (>= (or (plist-get status :ticks) 0) 2))))))
-       '(banner donut falling-sand life matrix plasma quotes snow starfield
-                tte-beams tte-synthgrid tte-thunderstorm))
+       '(banner donut falling-sand life matrix plasma quotes snow snow
+                tte-beams tte-synthgrid tte-blackhole))
       (list
        (etaf-screensaver-gui--action
         "reel-beams-mid"
@@ -257,7 +257,7 @@ four viewport sizes; visual inspection remains a separate requirement."
                  (lambda (pack) (string-prefix-p "gallery-" (symbol-name (car pack))))
                  etaf-screensaver-packs))
          (works (apply #'append (mapcar (lambda (pack) (plist-get (cdr pack) :scenes)) packs)))
-         (page '(frames-cloud-atlas frames-orbital-mobile frames-royal-flow frames-living-cells))
+         (page '(frames-paper-flock frames-orbital-mobile frames-blueprint frames-kinetic-dots))
          (editor (generate-new-buffer " *Gallery review editor*")))
     (unless works (error "The installed gallery has no works"))
     (unwind-protect
@@ -315,8 +315,8 @@ four viewport sizes; visual inspection remains a separate requirement."
                (set-frame-size nil 130 46)
                (setf (etaf-gui-verifier-context-target-buffer context)
                      (etaf-screensaver-start
-                      '(:scenes ((:scene frames-porcelain-mist :presentation card)
-                                 (:scene frames-royal-flow :presentation band))))))
+                      '(:scenes ((:scene frames-paper-flock :presentation card)
+                                 (:scene frames-blueprint :presentation band))))))
              (lambda (_context)
                (let ((status (etaf-screensaver-status)))
                  (unless (plist-get status :active) (error "Gallery stopped before its round finished"))
@@ -355,10 +355,10 @@ a mosaic uses four distinct works on each page.  Never shorten the natural
   (load (expand-file-name gallery-file) nil t)
   (let* ((style (or presentation 'full))
          (day (if (eq style 'mosaic)
-                  '(frames-porcelain-mist frames-cloud-atlas frames-tidal-silver frames-paper-flock)
-                '(frames-cloud-atlas)))
+                  '(frames-paper-flock frames-blueprint)
+                '(frames-paper-flock)))
          (night (if (eq style 'mosaic)
-                    '(frames-orbital-mobile frames-living-cells frames-luminous-halo frames-glass-corridor)
+                    '(frames-kinetic-dots frames-orbital-mobile)
                   '(frames-orbital-mobile)))
          (day-pattern (concat "/" (regexp-opt (mapcar (lambda (id) (string-remove-prefix "frames-" (symbol-name id))) day)) "/"))
          (night-pattern (concat "/" (regexp-opt (mapcar (lambda (id) (string-remove-prefix "frames-" (symbol-name id))) night)) "/"))

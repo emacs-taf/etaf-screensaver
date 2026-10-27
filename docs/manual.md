@@ -49,16 +49,16 @@ program arguments preview a fresh round without replacing the saved position.
 
 ;; One ordered sequence.
 (setq etaf-screensaver-program
-      '(:order sequential :scenes (matrix starfield snow)))
+      '(:order sequential :scenes (matrix snow plasma)))
 
 ;; Every scene once, in a newly shuffled order each round.
 (setq etaf-screensaver-program
-      '(:order shuffle :scenes (matrix starfield snow donut plasma)))
+      '(:order shuffle :scenes (matrix snow donut plasma)))
 
 ;; Choose groups randomly, but play the first group's sequence in order.
 (setq etaf-screensaver-program
       '(:order random :count 2
-        :scenes ((:order sequential :scenes (matrix starfield))
+        :scenes ((:order sequential :scenes (matrix snow))
                  (:order shuffle :scenes (snow plasma donut)))))
 ```
 
@@ -136,7 +136,7 @@ A style pack is a named list of scenes that share one visual language, with
 defaults applied to every scene in it:
 
 ```elisp
-;; Bundled: neon, space, ink (light), ember.  Add your own any time.
+;; Bundled: neon, space, poems (light), ember.  Add your own any time.
 (add-to-list 'etaf-screensaver-packs
              '(flow :title "Flow" :theme dark :background "#000000"
                     :scenes (frames-royal)))
@@ -144,22 +144,22 @@ defaults applied to every scene in it:
 
 A pack entry takes :title, :summary, :theme (dark or light), :order,
 :background, :duration, :frame-rate, :presentation, :params and :scenes.  Background gives a
-pack its paper: the light `ink` pack paints cream behind dark-ink recordings.
+pack its paper: the light `poems` pack paints cream behind dark-ink recordings.
 
 `etaf-screensaver-program` accepts `(:pack NAME)` items, so the playback
 strategy is configurable without touching the scenes:
 
 ```elisp
 ;; One pack from end to end.
-(setq etaf-screensaver-program '(:pack ink))
+(setq etaf-screensaver-program '(:pack poems))
 
 ;; Rotate whole packs; each pack finishes before the next starts.
 (setq etaf-screensaver-program
-      '(:order sequential :scenes ((:pack neon) (:pack space) (:pack ink))))
+      '(:order sequential :scenes ((:pack neon) (:pack space) (:pack poems))))
 
 ;; Hold one style for six works, then move on.
 (setq etaf-screensaver-program
-      '(:order sequential :scenes ((:pack neon :count 6) (:pack ink :count 4))))
+      '(:order sequential :scenes ((:pack neon :count 6) (:pack poems :count 4))))
 
 ;; A single work on loop; the root repeats whatever it is given.
 (setq etaf-screensaver-program '(:scene tte-ink-river))
@@ -174,7 +174,7 @@ Pack items accept :order, :count, :duration, :frame-rate, :background,
 in each of its packs, not a permanently truncated prefix. An explicitly
 smaller sequential :count selects only that many children per visit; omit it
 to cover the full pack, or use shuffle to sample a different subset.  A recorded work registers its recorded length as its
-natural :duration, so `(:pack ink)` plays each recording once instead of
+natural :duration, so `(:pack poems)` plays each recording once instead of
 cutting it mid-loop; set `:duration` explicitly to loop a work instead.
 
 ## Presentation independently of content
@@ -182,7 +182,7 @@ cutting it mid-loop; set `:duration` explicitly to loop a work instead.
 Keep the program and choose its presentation separately:
 
 ```elisp
-(setq etaf-screensaver-program '(:pack ink)
+(setq etaf-screensaver-program '(:pack poems)
       etaf-screensaver-presentation 'card)
 ```
 
@@ -207,13 +207,13 @@ children inherit a group's style unless they specify their own.
 ;; Four chosen works concurrently; the next page has only the fifth work.
 (setq etaf-screensaver-program
       '(:presentation mosaic
-        :scenes (tte-beams tte-synthgrid tte-bubbles tte-thunderstorm starfield)))
+        :scenes (tte-beams tte-synthgrid tte-bubbles tte-blackhole)))
 
 ;; Keep two packs separate, with independently chosen presentation/order.
 (setq etaf-screensaver-program
       '(:order shuffle
         :scenes ((:pack neon :presentation mosaic :order shuffle)
-                 (:pack ink :presentation card :order sequential))))
+                 (:pack poems :presentation card :order sequential))))
 ```
 
 Consecutive mosaic selections form pages of at most four works without
@@ -506,7 +506,7 @@ center without enlargement. A scene duration longer than the recording loops it.
 
 Many recorded effects are entrance animations: the text resolves and the
 frames then hold. Choose a recording that keeps changing — the bundled
-`tte-beams`, `tte-synthgrid` and `tte-thunderstorm` all do — or shorten its
+`tte-beams`, `tte-synthgrid` and `tte-blackhole` all do — or shorten its
 item duration so the still hold does not dominate. Importing validates format
 and safety; it does not judge whether the animation stays in motion.
 
@@ -564,14 +564,21 @@ duration so a program plays it once before moving on.  To fit a paper page,
 `scripts/plain-recording.py animation.tterec` drops every colour run, paints
 the text in one foreground colour (default `#2B3036`) and appends its own
 still tail.
-`lisp/reels` ships fourteen recordings produced with Terminal Text Effects,
-grouped by the bundled neon, space, ink and ember packs. The light `ink` reels
-carry Su Shi lines (雪泥鸿爪、一蓑烟雨、江海余生) type-set one character at a
-time in a single ink color, so a paper page reads as a page rather than a
-color show. These are short typographic effects; the optional moving gallery
-below supplies sustained canvas artwork. The MIT license covers the TTE tool
-and these bundled recordings' generation; verify the rights of your own input
-text before publishing a recording.
+`lisp/reels` ships nineteen reels grouped by the bundled neon, space, poems
+and ember packs.  Five are Terminal Text Effects imports; fourteen are poem
+reels baked by
+`scripts/bake-poems.py` from `scripts/poems.json`.  Each poem line is typed at
+the foot of the page, lifted to the centre and held in one ink color, so the
+light `poems` pack reads as a page rather than a color show. These are short
+typographic effects; the optional moving gallery below supplies sustained
+canvas artwork. The MIT license covers the TTE tool and these bundled
+recordings' generation; verify the rights of your own input text before
+publishing a recording.
+
+Add a line to `scripts/poems.json` and run `python3 scripts/bake-poems.py
+--force` to rebuild the poem reels and their `.esr` specs.  Each entry holds an
+id, title, source summary, display line and recording name.  The baker writes
+TTEREC version 1 directly; it does not need Terminal Text Effects.
 
 A provider for another tool registers a reader:
 

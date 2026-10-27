@@ -19,7 +19,7 @@
 
 (defcustom etaf-screensaver-program
   '(:order sequential
-    :scenes ((:pack neon) (:pack space) (:pack ink) (:pack ember)))
+    :scenes ((:pack neon) (:pack space) (:pack poems) (:pack ember)))
   "Playback program, repeated until input dismisses the screensaver.
 A symbol names a scene.  A scene plist holds :scene and optional :duration,
 :frame-rate, :background and :params (an alist).  A `(:pack NAME)' item
@@ -168,21 +168,25 @@ Changes take effect at the next start.  Invalid options fail before takeover."
 
 (defcustom etaf-screensaver-packs
   '((neon :title "霓虹合成"
-          :summary "黑底霓虹网格、光束与代码流的合成器风格"
+          :summary "黑底霓虹网格、彩色律动与代码流"
           :theme dark :order sequential :background "#03050D" :presentation full
-          :scenes (tte-beams tte-synthgrid tte-decrypt tte-vhstape tte-rain matrix))
+          :scenes (tte-beams tte-synthgrid equalizer matrix))
     (space :title "深空"
-           :summary "黑洞、雷电、烟花与星野"
+           :summary "黑洞与烟花"
            :theme dark :order sequential :background "#010207" :presentation band
-           :scenes (tte-blackhole tte-thunderstorm tte-fireworks tte-unstable starfield))
-    (ink :title "文墨"
-         :summary "米色纸面、深墨字与光影"
-         :theme light :order sequential :background "#F4F1EA" :presentation card
-         :scenes (equalizer tte-ink-snow-mud tte-ink-rain tte-ink-river))
+           :scenes (tte-blackhole tte-fireworks))
+    (poems :title "诗句"
+           :summary "米色纸面、深墨大字，十四句名诗轮播"
+           :theme light :order shuffle :background "#F4F1EA" :presentation card
+           :scenes (tte-ink-rain tte-ink-river tte-ink-snow-mud
+                    poem-qingzhou poem-tiancai poem-lingjue
+                    poem-mingyue poem-qingquan poem-genglou
+                    poem-qingkong poem-chanjuan poem-caiju
+                    poem-luoxia poem-ciqing))
     (ember :title "余烬"
-           :summary "暖色粒子与缓缓落下的沙火"
+           :summary "气泡与缓缓落下的暖沙"
            :theme dark :order sequential :background "#0A0503" :presentation mosaic
-           :scenes (tte-burn tte-bubbles falling-sand)))
+           :scenes (tte-bubbles falling-sand)))
   "Named style packs, each a list of scenes sharing one visual language.
 An entry is (ID :title TITLE :summary SUMMARY :theme dark|light :order ORDER
 :background COLOR :duration SECONDS :frame-rate RATE :params ALIST :scenes
