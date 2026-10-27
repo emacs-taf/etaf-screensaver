@@ -20,6 +20,11 @@
       "purpose": "An enlarged recorded subject keeps transient glyphs outside its focus visible instead of blanking the work."
     },
     {
+      "name": "etaf-screensaver-tests-equalizer-color-bars",
+      "file": "tests/etaf-screensaver-tests.el",
+      "purpose": "The equalizer publishes colored bars, white peak caps and a baseline reflection."
+    },
+    {
       "name": "etaf-screensaver-reel-tests-scaled-color-snapshots",
       "file": "tests/etaf-screensaver-reel-tests.el",
       "purpose": "A scaled recording's color-only update preserves the new color and leaves the earlier public buffer snapshot unchanged."

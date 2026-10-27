@@ -232,6 +232,37 @@
             (should-not (string-match-p "SPC\|fps\|参数" text)))
           (etaf-screensaver-stop))))))
 
+(ert-deftest etaf-screensaver-tests-equalizer-color-bars ()
+  "Equalizer publishes colored bars, peak caps and a reflection."
+  (skip-unless (display-graphic-p))
+  (etaf-screensaver-tests--clean
+    (let ((buffer (etaf-screensaver-start '(:scene equalizer :duration 30))))
+      (let ((deadline (+ (float-time) 3)))
+        (while (and (< (float-time) deadline)
+                    (< (or (plist-get (etaf-screensaver-status) :ticks) 0) 4))
+          (sleep-for 0.02)))
+      (with-current-buffer buffer
+        (let ((position (point-min)) (colors nil) (caps 0) (blocks 0) (baseline 0))
+          (while (< position (point-max))
+            (let ((char (char-after position))
+                  (face (get-text-property position 'face)))
+              (cond
+               ((eq char ?█)
+                (cl-incf blocks)
+                (let ((foreground (cl-some
+                                   (lambda (part)
+                                     (and (listp part) (plist-get part :foreground)))
+                                   face)))
+                  (when foreground (push foreground colors))))
+               ((eq char ?▀) (cl-incf caps))
+               ((eq char ?─) (cl-incf baseline))))
+            (setq position (1+ position)))
+          (should (>= (length (delete-dups colors)) 5))
+          (should (> caps 3))
+          (should (> blocks 100))
+          (should (> baseline 10))))
+      (etaf-screensaver-stop))))
+
 (ert-deftest etaf-screensaver-tests-banner-layer-rotates-effects ()
   "A banner layer rotates its effect and colour without failing."
   (etaf-screensaver-tests--clean

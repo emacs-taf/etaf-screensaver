@@ -20,6 +20,9 @@
   starfield scenes and six near-duplicate Terminal Text Effects recordings
   are gone.  The `ink` pack became `poems` and no longer contains the
   equalizer.
+- The equalizer is now a dark-page music visualizer: forty colored bars,
+  white peak caps and a dim reflection under the baseline.  It keeps its
+  own animation clock, so repeating the page does not restart the bars.
 
 - Presentations run on the ETAF application runtime and require etaf 0.3.0 and
   etaf-ui 0.2.0. The scene background follows the current page through the
