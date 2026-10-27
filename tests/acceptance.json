@@ -15,6 +15,11 @@
       "purpose": "A repeated page keeps the running scene state, so a single-work loop continues its animation instead of restarting it."
     },
     {
+      "name": "etaf-screensaver-tests-flat-playlist",
+      "file": "tests/etaf-screensaver-tests.el",
+      "purpose": "A flat list of scene and pack names plays in order, and a per-scene option sets one work's presentation."
+    },
+    {
       "name": "etaf-screensaver-reel-tests-scaled-transient-kept",
       "file": "tests/etaf-screensaver-reel-tests.el",
       "purpose": "An enlarged recorded subject keeps transient glyphs outside its focus visible instead of blanking the work."

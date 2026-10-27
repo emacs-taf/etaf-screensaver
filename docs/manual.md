@@ -35,23 +35,37 @@ replaces the watcher rather than accumulating timers; do this after changing
 
 ## Composing playback
 
-A program is a scene symbol, a configured scene item, a named pack, or a group
-containing more programs. The root repeats after each finite round. A start
-without an explicit program restarts the work/page interrupted by the previous
-dismissal, then continues its queue and program random state. It does not seek
-to the interrupted frame inside a recording. Effective scene settings, pack
-contents, registrations or seed changes discard that position. Explicit
-program arguments preview a fresh round without replacing the saved position.
+For most configurations, the program is a flat list of names. A scene name
+plays that work; a pack name expands that pack in place. The list order is
+kept. A lone name is also accepted.
 
 ```elisp
-;; One animation; a repeated page keeps it running.
+;; A pack and one extra work, in order.
+(setq etaf-screensaver-program '(poems matrix))
+
+;; One pack.
+(setq etaf-screensaver-program 'poems)
+
+;; One work; a repeated page keeps it running.
 (setq etaf-screensaver-program 'donut)
 
-;; One ordered sequence.
-(setq etaf-screensaver-program
-      '(:order sequential :scenes (matrix snow plasma)))
+;; Per-work layout: poems use card, matrix uses full.
+(setq etaf-screensaver-program '(poems matrix)
+      etaf-screensaver-presentation 'card
+      etaf-screensaver-scene-options '((matrix :presentation full)))
+```
 
-;; Every scene once, in a newly shuffled order each round.
+An advanced program is a scene symbol, a configured scene item, a named pack
+item, or a group containing more programs. The root repeats after each finite
+round. A start without an explicit program restarts the work/page interrupted
+by the previous dismissal, then continues its queue and program random state.
+It does not seek to the interrupted frame inside a recording. Effective scene
+settings, pack contents, registrations or seed changes discard that position.
+Explicit program arguments preview a fresh round without replacing the saved
+position.
+
+```elisp
+;; A shuffled group.
 (setq etaf-screensaver-program
       '(:order shuffle :scenes (matrix snow donut plasma)))
 
@@ -63,22 +77,23 @@ program arguments preview a fresh round without replacing the saved position.
 ```
 
 Groups take `:order` (default: `sequential`), a nonempty `:scenes` list and an
-optional positive `:count` (default: child count). Sequential order wraps through children;
-shuffle draws without replacement within each bag and creates another bag
-if count exceeds child count; random samples with replacement. Thus random
-can repeat a scene or group, whereas shuffle covers every child in a bag.
-Nested groups remain contiguous; the parent chooses a whole child program,
-not individual scenes flattened out of it.
+optional positive `:count` (default: child count). Sequential order wraps
+through children; shuffle draws without replacement within each bag and
+creates another bag if count exceeds child count; random samples with
+replacement. Thus random can repeat a scene or group, whereas shuffle covers
+every child in a bag. Nested groups remain contiguous; the parent chooses a
+whole child program, not individual scenes flattened out of it.
 
 Scene items specify `:scene`, optional positive `:duration` seconds,
-`:frame-rate` and a `:params` alist. Defaults can be shared per scene:
+`:frame-rate` and a `:params` alist. Per-scene settings can be shared:
 
 ```elisp
 (setq etaf-screensaver-scene-duration 30
       etaf-screensaver-max-frame-rate 30
       etaf-screensaver-scene-options
       '((matrix :duration 20 :params ((speed . 4)))
-        (donut :params ((speed . 6) (detail . normal))))
+        (equalizer :presentation full)
+        (donut :params ((speed . 6) (detail . normal)))))
 (setq etaf-screensaver-program
       '(:order sequential
         :scenes ((:scene matrix :duration 10 :params ((speed . 7)))
@@ -86,7 +101,9 @@ Scene items specify `:scene`, optional positive `:duration` seconds,
 ```
 
 Item values override per-scene defaults, which override the scene's parameters
-and frame rate or the global default duration. Parameter alists merge by key;
+and frame rate or the global default duration. The one exception is
+`:presentation`: a per-scene setting wins over an item or pack style, so one
+work can be full while the rest are cards. Parameter alists merge by key;
 symbol and keyword forms address the same parameter. The global frame-rate cap
 always applies. It is a ceiling, not a promise of physical refresh frequency.
 A duration must be at most one day, frame rates at most 120, group child/count
@@ -94,9 +111,9 @@ values at most 1000, nesting at most 16 and an expanded round at most 10000
 nodes. These bounds keep erroneous configurations from blocking the editor.
 
 A page that repeats the same work continues that work instead of recreating
-its scene.  Particle fields, scrolling text and recorded works keep their
+its scene. Particle fields, scrolling text and recorded works keep their
 current positions, so a single-work program loops without a reset seam and
-without re-reading or re-decoding its recording.  Only a different page starts
+without re-reading or re-decoding its recording. Only a different page starts
 a fresh scene state.
 
 `etaf-screensaver-seed` is nil by default, giving each presentation a new seed.
@@ -146,8 +163,8 @@ A pack entry takes :title, :summary, :theme (dark or light), :order,
 :background, :duration, :frame-rate, :presentation, :params and :scenes.  Background gives a
 pack its paper: the light `poems` pack paints cream behind dark-ink recordings.
 
-`etaf-screensaver-program` accepts `(:pack NAME)` items, so the playback
-strategy is configurable without touching the scenes:
+A pack name can also appear directly in the flat program list.  The
+`(:pack NAME)` item remains available when a pack needs overrides:
 
 ```elisp
 ;; One pack from end to end.

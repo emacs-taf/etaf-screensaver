@@ -21,15 +21,20 @@
   '(:order sequential
     :scenes ((:pack neon) (:pack space) (:pack poems) (:pack ember)))
   "Playback program, repeated until input dismisses the screensaver.
-A symbol names a scene.  A scene plist holds :scene and optional :duration,
-:frame-rate, :background and :params (an alist).  A `(:pack NAME)' item
-plays scenes from `etaf-screensaver-packs' and accepts :order, :count and the
-same overrides.  A group holds :order (sequential, shuffle or random), a
-nonempty :scenes list of programs and optional :count.  COUNT defaults to the
-number of children.  Sequential groups wrap in order; shuffle groups draw
+For the common case, use a flat list of names: a scene name plays that work,
+and a pack name expands that pack in place.  For example:
+
+  (setq etaf-screensaver-program (quote (poems matrix)))
+
+A lone name is also accepted.  The advanced forms remain available: a scene
+plist holds :scene and optional :duration, :frame-rate, :background and
+:params (an alist); a `(:pack NAME)' item plays a pack with :order, :count
+and the same overrides; a group holds :order (sequential, shuffle or random),
+a nonempty :scenes list of programs and optional :count.  COUNT defaults to
+the number of children.  Sequential groups wrap in order; shuffle groups draw
 from bags without replacement; random groups allow repeats.  Groups can nest,
-so a program can rotate whole style packs, hold one pack for a number of
-scenes, loop a single work, or mix packs deliberately."
+so a program can rotate whole packs, hold one pack for a number of scenes,
+loop a single work, or mix packs deliberately."
   :type 'sexp :group 'etaf-screensaver)
 
 (defcustom etaf-screensaver-presentation nil
@@ -73,10 +78,11 @@ layout and order, and is snapshotted when presentation starts."
   :type 'number :group 'etaf-screensaver)
 
 (defcustom etaf-screensaver-scene-options nil
-  "Per-scene defaults, such as ((matrix :params ((speed . 5)) :duration 20)).
-Each entry is a scene identifier followed by :duration, :frame-rate and/or
-:params.  Program item values override these defaults; parameter alists merge.
-Changes take effect at the next start.  Invalid options fail before takeover."
+  "Per-scene settings, such as ((matrix :params ((speed . 5)) :duration 20)).
+Each entry is a scene identifier followed by :duration, :frame-rate,
+:presentation and/or :params.  These values override program items, pack
+values and the global presentation; parameter alists merge.  Changes take
+effect at the next start.  Invalid options fail before takeover."
   :type 'sexp :group 'etaf-screensaver)
 
 (defcustom etaf-screensaver-max-frame-rate 30
@@ -147,7 +153,8 @@ Changes take effect at the next start.  Invalid options fail before takeover."
                         etaf-screensaver-scene-duration))
           (rate (or (plist-get item :frame-rate) (plist-get defaults :frame-rate)
                     (etaf-screensaver--scene-frame-rate scene)))
-          (presentation (or (plist-get item :presentation) presentation
+          (presentation (or (plist-get defaults :presentation)
+                            (plist-get item :presentation) presentation
                             etaf-screensaver-presentation 'full)))
       (unless (memq presentation etaf-screensaver--presentation-styles)
         (etaf-screensaver--fail "Presentation must be full, card, band or mosaic"))
@@ -262,10 +269,17 @@ Explicit item or group styles precede the global style and pack suggestion."
   (unless (or (symbolp program) (proper-list-p program))
     (etaf-screensaver--fail "A program must be a scene symbol or plist"))
   (cond
+   ((and (symbolp program)
+         (not (assq program etaf-screensaver--scenes))
+         (assq program etaf-screensaver-packs))
+    (etaf-screensaver--compile-pack (list :pack program) (or depth 0) presentation))
    ((or (symbolp program) (plist-member program :scene))
     (etaf-screensaver--program-item program presentation))
    ((plist-member program :pack)
     (etaf-screensaver--compile-pack program (or depth 0) presentation))
+   ((and (proper-list-p program) program (cl-every #'symbolp program))
+    (etaf-screensaver--compile-program
+     (list :order 'sequential :scenes program) depth presentation))
    (t
     (etaf-screensaver--check-plist program '(:order :scenes :count :presentation) "Playback group")
     (let ((order (or (plist-get program :order) 'sequential))
@@ -312,7 +326,8 @@ Explicit item or group styles precede the global style and pack suggestion."
   (dolist (entry etaf-screensaver-scene-options)
     (unless (and (consp entry) (symbolp (car entry)))
       (etaf-screensaver--fail "Invalid scene options entry"))
-    (etaf-screensaver--check-plist (cdr entry) '(:duration :frame-rate :params) "Scene options")
+    (etaf-screensaver--check-plist (cdr entry) '(:duration :frame-rate :presentation :params)
+                                   "Scene options")
     (etaf-screensaver--program-item (car entry))))
 
 (defun etaf-screensaver--program-round (tree random-state)

@@ -185,6 +185,34 @@
                  (format "count=%d" (plist-get status :ticks))
                  (etaf-screensaver-tests--text buffer)))))))
 
+(ert-deftest etaf-screensaver-tests-flat-playlist ()
+  "A flat name list mixes a pack and a scene; scene options set its layout."
+  (etaf-screensaver-tests--clean
+    (let ((etaf-screensaver-program '(neon snow))
+          (etaf-screensaver-presentation 'card))
+      (etaf-screensaver-start)
+      (let ((status (etaf-screensaver-status)))
+        (should (eq (plist-get status :scene) 'tte-beams))
+        (should (equal (plist-get status :up-next)
+                       '(tte-synthgrid equalizer matrix snow)))
+        (should (eq (plist-get status :presentation) 'card)))
+    (etaf-screensaver-stop)
+    (let ((etaf-screensaver-program '(matrix snow))
+          (etaf-screensaver-presentation 'card)
+          (etaf-screensaver-scene-options
+           '((matrix :presentation full))))
+      (etaf-screensaver-start)
+      (let ((status (etaf-screensaver-status)))
+        (should (eq (plist-get status :scene) 'matrix))
+        (should (eq (plist-get status :presentation) 'full))
+        (should (equal (plist-get status :up-next) '(snow)))))
+    (etaf-screensaver-stop)
+    ;; A lone pack name also expands.
+    (let ((etaf-screensaver-program 'neon))
+      (etaf-screensaver-start 'neon)
+      (should (eq (plist-get (etaf-screensaver-status) :scene) 'tte-beams))
+      (etaf-screensaver-stop)))))
+
 (ert-deftest etaf-screensaver-tests-unicode-and-seeded-particles ()
   "Canvas publication preserves Unicode and seeded particle initialization."
   (etaf-screensaver-tests--clean

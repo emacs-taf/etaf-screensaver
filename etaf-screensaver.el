@@ -184,11 +184,14 @@
 ;; Re-enable the mode after changing it to re-arm immediately.
 ;;
 ;; Variable: etaf-screensaver-program
-;; Repeating program: a scene symbol, a scene item plist, a pack item or a
-;; nested group.  An item has :scene and optional :duration, :frame-rate,
-;; :background, :presentation and :params alist.  A pack item (:pack NAME) plays scenes from
-;; etaf-screensaver-packs and may override the pack's :order, :count and
-;; defaults.  A group has :order sequential/shuffle/random, :scenes children
+;; Repeating program.  The common form is a flat list of scene and pack names,
+;; played in order: (setq etaf-screensaver-program '(poems matrix)).  A lone
+;; name plays one scene or one pack.  The advanced form is a scene item plist,
+;; a pack item or a nested group.  An item has :scene and optional :duration,
+;; :frame-rate, :background, :presentation and :params alist.  A pack item
+;; (:pack NAME) plays scenes from etaf-screensaver-packs and may override the
+;; pack's :order, :count and defaults.  A group has :order
+;; sequential/shuffle/random, :scenes children
 ;; and optional :count selections (default child count) and :presentation
 ;; inherited by children without an explicit style.  Omitted :order means
 ;; sequential.  Shuffle draws
@@ -236,8 +239,9 @@
 ;; Default positive seconds per scene, default 30.  Items override this.
 ;;
 ;; Variable: etaf-screensaver-scene-options
-;; Per-scene defaults, e.g. ((matrix :params ((speed . 5)) :duration 20)).
-;; Program item values override these; parameter alists merge by key.
+;; Per-scene settings, e.g. ((matrix :params ((speed . 5)) :duration 20)
+;; (equalizer :presentation full)).  These values override program items,
+;; pack values and the global presentation; parameter alists merge by key.
 ;;
 ;; Variable: etaf-screensaver-max-frame-rate
 ;; Positive frame-rate cap up to 120, default 30.  Scene/item rates are capped.

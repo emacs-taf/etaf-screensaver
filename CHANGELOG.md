@@ -4,6 +4,11 @@
 
 ### Changed
 
+- A playback program can now be a flat list of scene and pack names, such as
+  `(poems matrix)`; a lone name plays one scene or one pack.  The advanced
+  group and item forms remain available.  `etaf-screensaver-scene-options`
+  accepts `:presentation`, so one work can use a different layout from the
+  rest without an explicit item.
 - A page that repeats the same work continues that work instead of recreating
   its scene. Particle fields, scrolling text and recorded works keep running,
   so a single-work program loops without a reset seam or a read/decoder stall.

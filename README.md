@@ -40,7 +40,7 @@ instead of shrinking its characters. No additional Emacs frame is created.
 Keep the same works and choose how they appear:
 
 ```elisp
-(setq etaf-screensaver-program '(:pack poems)
+(setq etaf-screensaver-program 'poems
       etaf-screensaver-presentation 'card)
 ```
 
@@ -60,8 +60,16 @@ narrow walls stack their tiles and smaller windows deliberately clip content.
 
 ## Playback configuration
 
-A program is a scene, a configured scene item, or a group of programs.
-Groups support `sequential`, `shuffle` (each child once per bag) and `random`
+A program is normally a flat list of names: a scene name plays that work,
+and a pack name expands that pack in place. The list order is kept, and a
+lone name is accepted.
+
+```elisp
+(setq etaf-screensaver-program '(poems matrix))
+```
+
+For more control, a program can also be a configured scene item or a group;
+groups support `sequential`, `shuffle` (each child once per bag) and `random`
 (with replacement). The program repeats until input wakes the editor.
 
 ```elisp
@@ -71,9 +79,10 @@ Groups support `sequential`, `shuffle` (each child once per bag) and `random`
         :scenes ((:order sequential :scenes (matrix snow))
                  (:order random :count 3 :scenes (snow plasma donut)))))
 
-;; Scene-specific defaults; a program item can override them.
+;; Per-work settings; a program item can override duration and parameters.
 (setq etaf-screensaver-scene-options
       '((matrix :duration 20 :params ((speed . 5)))
+        (equalizer :presentation full)
         (donut :duration 40 :params ((speed . 4) (detail . fine)))))
 ```
 
