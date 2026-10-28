@@ -113,8 +113,10 @@ nodes. These bounds keep erroneous configurations from blocking the editor.
 A page that repeats the same work continues that work instead of recreating
 its scene. Particle fields, scrolling text and recorded works keep their
 current positions, so a single-work program loops without a reset seam and
-without re-reading or re-decoding its recording. Only a different page starts
-a fresh scene state.
+without re-reading or re-decoding its recording. At the page boundary the
+running work advances up to that instant, rather than publishing its previous
+frame once more, so a continuous field does not lose a frame at every loop.
+Only a different page starts a fresh scene state.
 
 `etaf-screensaver-seed` is nil by default, giving each presentation a new seed.
 An integer reproduces the program choices and initial scene states. Later
@@ -575,27 +577,30 @@ sitting still; run `scripts/trim-recording.py animation.tterec
 --skip-blank-lead` to drop that dead lead, and pass `--hold` to keep only a
 short still tail (`--keep-tail` preserves an authored hold).  The tool reads
 and writes TTEREC version 1 directly, so it needs no Terminal Text Effects
-installation; import the trimmed file next.  A trimmed work loops its motion instead of freezing, and a
-reel that knows its frame count registers that length as its natural
-duration so a program plays it once before moving on.  To fit a paper page,
-`scripts/plain-recording.py animation.tterec` drops every colour run, paints
-the text in one foreground colour (default `#2B3036`) and appends its own
-still tail.
+installation; import the trimmed file next.  A trimmed work loops its motion
+instead of freezing, and a reel that knows its frame count registers that
+length as its natural duration so a program plays it once before moving on.
+A paper page can use a recording already painted in one ink colour, such as
+the poem reels below; the screen does not recolor imported text.
+
 `lisp/reels` ships nineteen reels grouped by the bundled neon, space, poems
 and ember packs.  Five are Terminal Text Effects imports; fourteen are poem
-reels baked by
-`scripts/bake-poems.py` from `scripts/poems.json`.  Each poem line is typed at
-the foot of the page, lifted to the centre and held in one ink color, so the
-light `poems` pack reads as a page rather than a color show. These are short
-typographic effects; the optional moving gallery below supplies sustained
-canvas artwork. The MIT license covers the TTE tool and these bundled
-recordings' generation; verify the rights of your own input text before
-publishing a recording.
+reels baked by `scripts/bake-poems.py` from `scripts/poems.json`.  Each poem
+line is typed at the foot of the page, lifted to the centre, held long enough
+to read, then faded into the paper.  A blank frame opens and closes every poem
+recording, so the last frame equals the first and a single poem loops without
+a still hold or a hard cut.  The light `poems` pack reads as a page rather
+than a color show. These are short typographic effects; the optional moving
+gallery below supplies sustained canvas artwork. The MIT license covers the
+TTE tool and these bundled recordings' generation; verify the rights of your
+own input text before publishing a recording.
 
 Add a line to `scripts/poems.json` and run `python3 scripts/bake-poems.py
 --force` to rebuild the poem reels and their `.esr` specs.  Each entry holds an
 id, title, source summary, display line and recording name.  The baker writes
-TTEREC version 1 directly; it does not need Terminal Text Effects.
+TTEREC version 1 directly; it does not need Terminal Text Effects.  Its
+`--hold` and `--fade` control how long the line stays readable and how long it
+takes to dissolve into the page.
 
 A provider for another tool registers a reader:
 

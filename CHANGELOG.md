@@ -12,10 +12,17 @@
 - A page that repeats the same work continues that work instead of recreating
   its scene. Particle fields, scrolling text and recorded works keep running,
   so a single-work program loops without a reset seam or a read/decoder stall.
-- The bubble and Su Shi ink recordings drop their blank lead-in frames, so
-  their loops start editing text instead of pausing on an empty canvas.
-  `scripts/trim-recording.py` now reads and writes TTEREC directly and can
-  trim that lead with `--skip-blank-lead`.
+  At the repeated page boundary the running scene now advances up to that
+  instant instead of publishing its previous frame again, so the loop no
+  longer loses one frame of motion.
+- The bundled recordings drop their blank lead-in frames and their still
+  tails (the five Terminal Text Effects imports keep only one tail frame), so
+  a loop starts and restarts with motion instead of pausing on an empty or
+  settled canvas.  `scripts/trim-recording.py` reads and writes TTEREC
+  directly and can trim that lead with `--skip-blank-lead`.
+- `scripts/plain-recording.py` is removed.  It depended on a Terminal Text
+  Effects module that current releases no longer ship; paint a recording in
+  one ink colour when you make it, or use the bundled poem reels.
 - Enlarged recorded text keeps the work's transient glyphs beside the subject.
   It previously dropped every native cell between the enlarged subject's
   margins, leaving effects such as bubbles and rain blank for part of a loop.
@@ -36,8 +43,9 @@
 ### Added
 
 - Fourteen poem reels share one typewriter-and-ink style.  Each line is typed
-  at the foot of the page, lifted to the centre and held, and the `poems` pack
-  cycles them.  `scripts/bake-poems.py` rebuilds them from `scripts/poems.json`
+  at the foot of the page, lifted to the centre, held, and faded into the
+  paper; a blank opening and closing frame makes the recording loop without a
+  still hold.  `scripts/bake-poems.py` rebuilds them from `scripts/poems.json`
   and writes TTEREC directly, so adding a line needs no external tool.
 - Eased page reveals preserve outgoing colors while the next work moves,
   without per-frame image encoding. Configure the duration independently in

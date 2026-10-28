@@ -207,29 +207,42 @@ A repeated page keeps the running work, so it needs no preparation."
            preparation (min deadline (+ (float-time) 0.006))))))))
 
 (defun etaf-screensaver--next (owner now)
-  "Select OWNER's next item at wall time NOW."
+  "Select OWNER's next item at wall time NOW.
+A repeated page first advances the running work up to NOW, so the boundary
+frame is not held while the page clock rolls over."
   (unless (etaf-screensaver--presentation-queue owner)
     (setf (etaf-screensaver--presentation-queue owner)
           (etaf-screensaver--program-round (etaf-screensaver--presentation-program owner)
                                            (etaf-screensaver--presentation-random-state owner))))
-  (let ((item (car (etaf-screensaver--presentation-queue owner)))
-        (prepared (etaf-screensaver--presentation-read-ahead owner)))
+  (let* ((session (etaf-screensaver--presentation-session owner))
+         (item (car (etaf-screensaver--presentation-queue owner)))
+         (prepared (etaf-screensaver--presentation-read-ahead owner))
+         (repeat (etaf-screensaver--page-repeat-p owner item))
+         (deadline (etaf-screensaver--presentation-deadline owner)))
     (setf (etaf-screensaver--presentation-read-ahead owner) nil)
     (when (eq item (car prepared))
       (dolist (preparation (cdr prepared))
         (etaf-screensaver--frames-prepare-finish preparation)))
     (pop (etaf-screensaver--presentation-queue owner))
     (cl-incf (etaf-screensaver--presentation-index owner))
-    (unless (etaf-screensaver--page-repeat-p owner item)
+    (if repeat
+        ;; A repeated page continues the running work instead of recreating
+        ;; it.  Advance across the boundary as part of the same timeline:
+        ;; dropping this interval leaves one frame's motion frozen at every
+        ;; loop, which reads as a hitch in a continuous field.
+        (let ((elapsed (max 0 (- now (etaf-screensaver--presentation-last-time owner)))))
+          (etaf-screensaver--session-step session elapsed)
+          (etaf-screensaver--session-render session))
       (etaf-screensaver--session-select
-       (etaf-screensaver--presentation-session owner) item
+       session item
        (+ (etaf-screensaver--presentation-seed owner) (etaf-screensaver--presentation-index owner))
        (etaf-screensaver--presentation-transition-duration owner))
       (etaf-screensaver--canvas-face owner))
-    ;; A repeated page continues the running work instead of recreating it.
-    ;; Stateful scenes keep their positions and recorded works keep playing,
-    ;; so a single-work loop has no reset seam or read/decoder stall.
-    (setf (etaf-screensaver--presentation-deadline owner) (+ now (plist-get item :duration)))))
+    (let ((next (+ deadline (plist-get item :duration))))
+      ;; Keep the page grid stable when a callback is slightly late, but
+      ;; start a fresh page after a stall longer than that page itself.
+      (setf (etaf-screensaver--presentation-deadline owner)
+            (if (< next now) (+ now (plist-get item :duration)) next)))))
 
 (defun etaf-screensaver--arm-frame (owner)
   "Schedule OWNER's next frame only while it still owns the presentation."
