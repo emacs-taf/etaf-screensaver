@@ -98,7 +98,7 @@
 ;;;###autoload (autoload 'etaf-screensaver-register-scene "etaf-screensaver" nil nil)
 ;; Register inert SPEC data, optionally wrapped as (etaf-scene ...).
 ;; The plist holds :id, metadata, :params and a nonempty :layers stack.
-;; Built-in kinds are life, rain, sand, particles, field, text and banner.
+;; Built-in kinds are rain, sand, particles, field and text.
 ;; Expressions use a whitelist, never eval.  Invalid specs signal
 ;; etaf-screensaver-error.  An existing identifier is replaced in place.
 ;;
@@ -211,9 +211,9 @@
 ;; works concurrently, not crops of one work; narrow windows stack the tiles.
 ;;
 ;; Variable: etaf-screensaver-packs
-;; Named style packs: alist of (ID :title TITLE :summary SUMMARY :theme
-;; dark|light :order ORDER :background COLOR :duration SECONDS :frame-rate
-;; RATE :presentation STYLE :params ALIST :scenes (SCENE...)).  Bundled packs cover the shipped
+;; Named style packs: alist of (ID :title TITLE :order ORDER :background COLOR
+;; :duration SECONDS :frame-rate RATE :presentation STYLE :params ALIST
+;; :scenes (SCENE...)).  Bundled packs cover the shipped
 ;; scenes; add your own with `add-to-list' after baking or registering
 ;; scenes.  Playing a pack keeps its works in one visual language.
 ;;

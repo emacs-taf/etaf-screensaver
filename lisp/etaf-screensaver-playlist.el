@@ -175,38 +175,33 @@ effect at the next start.  Invalid options fail before takeover."
 
 (defcustom etaf-screensaver-packs
   '((neon :title "霓虹合成"
-          :summary "黑底霓虹网格、彩色律动与代码流"
-          :theme dark :order sequential :background "#03050D" :presentation full
+          :order sequential :background "#03050D" :presentation full
           :scenes (tte-beams tte-synthgrid equalizer matrix))
     (space :title "深空"
-           :summary "黑洞与烟花"
-           :theme dark :order sequential :background "#010207" :presentation band
+           :order sequential :background "#010207" :presentation band
            :scenes (tte-blackhole tte-fireworks))
     (poems :title "诗句"
-           :summary "米色纸面、深墨大字，十四句名诗轮播"
-           :theme light :order shuffle :background "#F4F1EA" :presentation card
+           :order shuffle :background "#F4F1EA" :presentation card
            :scenes (tte-ink-rain tte-ink-river tte-ink-snow-mud
                     poem-qingzhou poem-tiancai poem-lingjue
                     poem-mingyue poem-qingquan poem-genglou
                     poem-qingkong poem-chanjuan poem-caiju
                     poem-luoxia poem-ciqing))
     (ember :title "余烬"
-           :summary "气泡与缓缓落下的暖沙"
-           :theme dark :order sequential :background "#0A0503" :presentation mosaic
+           :order sequential :background "#0A0503" :presentation mosaic
            :scenes (tte-bubbles falling-sand)))
   "Named style packs, each a list of scenes sharing one visual language.
-An entry is (ID :title TITLE :summary SUMMARY :theme dark|light :order ORDER
-:background COLOR :duration SECONDS :frame-rate RATE :params ALIST :scenes
-(SCENE...)).  A program item `(:pack ID)' plays the pack; the pack's :order,
-:background, :duration, :frame-rate and :params are defaults the item may
-override.  Packs keep a screensaver round inside one style; put several pack
-items in one program to rotate styles deliberately.  Bundled packs cover the
-scenes shipped with the application; users can add their own with
-`add-to-list' after baking or registering scenes."
+An entry is (ID :title TITLE :order ORDER :background COLOR :duration SECONDS
+:frame-rate RATE :params ALIST :scenes (SCENE...)).  A program item `(:pack ID)'
+plays the pack; the pack's :order, :background, :duration, :frame-rate and
+:params are defaults the item may override.  Packs keep a screensaver round
+inside one style; put several pack items in one program to rotate styles
+deliberately.  Bundled packs cover the scenes shipped with the application;
+users can add their own with `add-to-list' after baking or registering scenes."
   :type 'sexp :group 'etaf-screensaver)
 
 (defconst etaf-screensaver--pack-keys
-  '(:title :summary :theme :order :background :duration :frame-rate :params
+  '(:title :order :background :duration :frame-rate :params
     :presentation :scenes)
   "Keys accepted in a scene pack.")
 

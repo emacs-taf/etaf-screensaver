@@ -7,6 +7,24 @@ ETAF owns rendering and its own mount resources; the application owns idle
 policy, input dismissal and playback. No catalog UI is needed. Scene authors
 supply data specs or pure callbacks, not editor buffers, processes or timers.
 
+## Source map
+
+Runtime modules stay flat under `lisp/` because they share one scene registry
+and one loader; their names state their responsibility.
+
+| Area | Files | Responsibility |
+| --- | --- | --- |
+| Public entry | `etaf-screensaver.el` | Supported API inventory, declarations, package loading |
+| Lifecycle | `etaf-screensaver-app.el`, `etaf-screensaver-views.el` | Idle watcher, window takeover, input dismissal, teardown, ETAF mount |
+| Playback | `etaf-screensaver-playlist.el`, `etaf-screensaver-engine.el`, `etaf-screensaver-model.el` | Program/pack compilation, scene registry, page clock, seeds, transition and publication |
+| Presentation | `etaf-screensaver-presentation.el` | Full, card, band and mosaic layouts, captions and page composition |
+| Data scenes | `etaf-screensaver-dsl.el`, `etaf-screensaver-layers.el`, `lisp/scenes/*.esc` | Safe expression interpreter and the rain, sand, particles, field and text layers |
+| Callback scenes | `etaf-screensaver-scene-donut.el`, `etaf-screensaver-scene-equalizer.el` | Native works that need arithmetic beyond the DSL |
+| Recordings | `etaf-screensaver-reel.el`, `etaf-screensaver-tte.el`, `etaf-screensaver-ansi.el`, `etaf-screensaver-frames.el`, `etaf-screensaver-glyphs.el`, `lisp/reels/*` | Provider cache, TTE/ANSI decoding, image frames, enlarged text and loop timing |
+| Loading and import | `etaf-screensaver-loader.el`, `etaf-screensaver-import.el` | Scan specs, reject bad files without stopping others, copy and report imported recordings |
+| Development tools | `scripts/bake-canvas-frames.mjs`, `scripts/bake-gallery.mjs`, `scripts/bake-poems.py`, `scripts/trim-recording.py`, `scripts/loop-recording.py` | Offline asset baking and loop repair; never called during playback |
+| Acceptance | `tests/`, `benchmarks/`, `scripts/etaf-screensaver-gui-scenarios.el` | Public ERT scenarios, timing baselines and real-GUI review |
+
 The scene registry validates descriptions. The playlist compiler validates
 all branches before takeover and snapshots effective scene descriptions,
 parameters, durations, backgrounds and frame-rate caps. Finite groups choose
@@ -80,13 +98,6 @@ globals refresh per render; random calls are never cached, and conditional
 branches remain lazy. Scene data is never evaluated as Lisp, and the environment
 cannot escape through the expression whitelist. The engine
 owns no timer or input handler.
-
-Life accumulates neighbor contributions from live cells into one reusable
-count grid, rather than visiting every dead cell's neighborhood too. It then
-applies birth/survival rules against the unchanged current generation and
-swaps two population buffers. Wrapped offsets retain their multiplicity even
-on a narrow grid. An extinct result uses the same seeded population routine;
-resize recreates the generation and scratch grids at the new dimensions.
 
 ## Recorded animations
 

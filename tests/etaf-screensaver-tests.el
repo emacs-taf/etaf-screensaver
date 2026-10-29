@@ -291,27 +291,6 @@
           (should (> baseline 10))))
       (etaf-screensaver-stop))))
 
-(ert-deftest etaf-screensaver-tests-banner-layer-rotates-effects ()
-  "A banner layer rotates its effect and colour without failing."
-  (etaf-screensaver-tests--clean
-    (etaf-screensaver-register-scene
-     (list :id 'screensaver-tests-banner :title "Banner" :frame-rate 24
-           :layers (list (list :kind 'banner
-                               :art "#####\n#    \n#### \n#    \n#####"
-                               :effects (list 'print 'wipe)
-                               :effect-time 1
-                               :hold 0))))
-    (etaf-screensaver-start 'screensaver-tests-banner)
-    (let ((deadline (+ (float-time) 4)))
-      (while (and (< (float-time) deadline)
-                  (< (or (plist-get (etaf-screensaver-status) :elapsed) 0) 1.2))
-        (sleep-for 0.05)))
-    (let ((status (etaf-screensaver-status)))
-      (should (plist-get status :active))
-      (should (eq (plist-get status :scene) 'screensaver-tests-banner))
-      (should (> (or (plist-get status :elapsed) 0) 1.0)))
-    (etaf-screensaver-stop)))
-
 (ert-deftest etaf-screensaver-tests-packs-play-as-configured ()
   "Pack items play their scenes, honor counts and reject unknown packs."
   (etaf-screensaver-tests--clean

@@ -14,8 +14,9 @@ const HELP=`usage: node scripts/bake-gallery.mjs --out DIR [--modules DIR] [--cd
   --seconds S --warmup S --loop S --fps N --width W --height H
                      override baking defaults, e.g. smaller review copies
   help | --help      show usage
-Requires a running local Chrome CDP endpoint and pinned npm renderers:
-  butterchurn@2.6.7 butterchurn-presets@2.4.7 vanta@0.5.24 three@0.134.0
+Requires a running local Chrome CDP endpoint. The bundled recipe uses
+  vanta@0.5.24 three@0.134.0; custom preset works also need
+  butterchurn@2.6.7 butterchurn-presets@2.4.7.
 Existing work directories are never overwritten. Completed works survive a
 later failure, but gallery.el is written only when every selected work passes.
 Load OUT/gallery.el from Emacs to add the scenes/packs; it does not change your
@@ -40,7 +41,7 @@ async function main() {
   if(catalog.version!==1 || !Array.isArray(catalog.works) || !Array.isArray(catalog.packs))throw new Error('Invalid collection recipe');
   const ids=new Set(),packIds=new Set();
   for(const pack of catalog.packs) {
-    if(!/^[a-z][a-z0-9-]*$/.test(pack.id) || packIds.has(pack.id) || !['light','dark'].includes(pack.theme)
+    if(!/^[a-z][a-z0-9-]*$/.test(pack.id) || packIds.has(pack.id)
        || !['full','card','band','mosaic'].includes(pack.presentation))throw new Error('Invalid/duplicate pack');
     packIds.add(pack.id);
   }
@@ -91,7 +92,7 @@ async function main() {
     if(failures.length)throw new Error(`Failed works: ${failures.join(', ')}; completed bundles remain in ${out}; gallery.el was not written`);
     const packs=catalog.packs.map(p=>{
       const scenes=works.filter(w=>w.pack===p.id).map(w=>'frames-'+w.id);
-      return scenes.length ? `(gallery-${p.id} :title ${string(p.title)} :theme ${p.theme} :presentation ${p.presentation} :order sequential :scenes (${scenes.join(' ')}))` : null;
+      return scenes.length ? `(gallery-${p.id} :title ${string(p.title)} :presentation ${p.presentation} :order sequential :scenes (${scenes.join(' ')}))` : null;
     }).filter(Boolean);
     const config=`;;; -*- lexical-binding: t; -*-\n;;; Generated artwork collection; playback choices remain user-owned.\n(require 'etaf-screensaver)\n(add-to-list 'etaf-screensaver-scene-directories (file-name-directory (or load-file-name buffer-file-name)))\n(dolist (pack '(${packs.join('\n               ')}))\n  (setf (alist-get (car pack) etaf-screensaver-packs) (cdr pack)))\n(etaf-screensaver-load-scenes)\n`;
     await writeFile(join(out,'gallery.el'),config,{flag:'wx'});

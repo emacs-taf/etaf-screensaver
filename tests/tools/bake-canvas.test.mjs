@@ -129,7 +129,7 @@ test('virtual warmup advances each frame and loop omits its leading window',asyn
 test('collection delegates baking and emits independently loadable scene/pack data',async()=>fixture('ok',async({root,remote})=>{
   const catalog=join(root,'catalog.json'),out=join(root,'gallery');
   await writeFile(catalog,JSON.stringify({version:1,defaults:{width:1,height:1,fps:10,seconds:.2,warmup:0,format:'png'},
-    packs:[{id:'test',title:'Test',theme:'light',presentation:'card',background:'#ffffff'}],
+    packs:[{id:'test',title:'Test',presentation:'card',background:'#ffffff'}],
     works:[{id:'one',title:'One',pack:'test',url:'http://fixture.test/canvas',license:'fixture notice'}]}));
   const argv=['--catalog',catalog,'--out',out,'--cdp-port',String(remote.port)];
   const cli=resolve('scripts/bake-gallery.mjs');
@@ -140,7 +140,7 @@ test('collection delegates baking and emits independently loadable scene/pack da
   assert.match(spec,/:recording "one\/one.frames.json"/);
   assert.match(spec,/:background "#ffffff"/);
   const config=await readFile(join(out,'gallery.el'),'utf8');
-  assert.match(config,/lexical-binding: t/);assert.match(config,/gallery-test/);
+  assert.match(config,/lexical-binding: t/);assert.match(config,/gallery-test/);assert.doesNotMatch(config,/:theme/);
   assert.doesNotMatch(config,/setq etaf-screensaver-program/);
   assert.doesNotMatch(config,/:background/);
   assert.equal((await invoke(argv,null,cli)).code,1);

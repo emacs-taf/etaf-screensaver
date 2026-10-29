@@ -157,13 +157,13 @@ defaults applied to every scene in it:
 ```elisp
 ;; Bundled: neon, space, poems (light), ember.  Add your own any time.
 (add-to-list 'etaf-screensaver-packs
-             '(flow :title "Flow" :theme dark :background "#000000"
+             '(flow :title "Flow" :background "#000000"
                     :scenes (frames-royal)))
 ```
 
-A pack entry takes :title, :summary, :theme (dark or light), :order,
-:background, :duration, :frame-rate, :presentation, :params and :scenes.  Background gives a
-pack its paper: the light `poems` pack paints cream behind dark-ink recordings.
+A pack entry takes :title, :order, :background, :duration, :frame-rate,
+:presentation, :params and :scenes.  Background gives a pack its paper: the
+light `poems` pack paints cream behind dark-ink recordings.
 
 A pack name can also appear directly in the flat program list.  The
 `(:pack NAME)` item remains available when a pack needs overrides:
@@ -387,20 +387,8 @@ when the viewport, parameters and elapsed-time steps are unchanged.
 
 ## Layers
 
-### `life`
-
-A Conway-style neighborhood automaton.
-
-| Property | Meaning |
-| --- | --- |
-| `:rule` | plist `(:birth (3) :survive (2 3))`; defaults to Conway's rule |
-| `:density` | initial population, 0 to 1 (default 0.25) |
-| `:wrap` | whether opposite edges are neighbors (default true) |
-| `:char` | live cell character (default `█`) |
-| `:color` | live cell color |
-
-A field with no live cells is reseeded automatically, so the screensaver never
-freezes on an empty board.
+The bundled works use `rain`, `sand`, `particles` and `field`.  `text` stays
+available for custom specs.
 
 ### `rain`
 
@@ -477,25 +465,6 @@ into one run, which keeps a smooth field cheap to publish.
 
 Empty strings keep paragraph gaps. Wide characters are placed with their own
 display width, so CJK text stays aligned.
-
-### `banner`
-
-An ASCII banner revealed by a terminal text effect; the effect holds, then the
-next one takes over, looping forever. This is the Omarchy-style screensaver
-(their `ttfx` loop) expressed as data.
-
-| Property | Meaning |
-| --- | --- |
-| `:art` | the banner as a string with newlines or a list of lines |
-| `:effects` | effect list; defaults to the full rotation |
-| `:effect-time` | seconds one effect takes to settle (default 3) |
-| `:hold` | seconds the settled banner stays (default 0.8) |
-| `:colors` | palette; each effect run picks one color |
-
-Effects: `print`, `wipe`, `dissolve`, `decrypt`, `rain`, `beams`,
-`middleout`, `spray`. Unsettled cells may show transient glyphs (decrypt
-scrambles in place, rain shimmers ahead of the falling head, spray flies in
-from a random direction).
 
 ## Scene files
 
@@ -707,48 +676,44 @@ resource bounds, not a sandbox for an image decoder: only import trusted art.
 ### Curated moving gallery
 
 `scripts/gallery.json` is a rebuildable collection recipe, not downloaded
-images: 24 works in four packs. Six light works use different Vanta renderers
-(clouds, fog, waves, birds, a network and a point field); the remaining packs
-combine kinetic geometry and selected MilkDrop works. Titles, source authors,
-pack membership, renderer settings and baking defaults live in that recipe.
-It does not turn background-color variants into separate works. Each generated
-scene owns its paper color, taken from the renderer's explicit background or the
-pack's fallback; the generated pack does not override that scene color. This
-keeps standalone previews and pack playback on the same paper.
+images: four works in one pack.  Three are light compositions (paper birds, a
+blueprint network and a kinetic point field); the fourth is a dark orbital
+sculpture.  Titles, source authors, pack membership, Vanta settings and baking
+defaults live in that recipe.  Each generated scene owns its paper color, taken
+from the renderer's explicit background or the pack's fallback.  This keeps a
+standalone preview and pack playback on the same paper.
 
-Install the pinned offline renderers outside the checkout, start Chrome with
-a local CDP endpoint, then build directly into persistent user storage:
+The four works use Vanta through Three.js.  Install those pinned renderers
+outside the checkout, start Chrome with a local CDP endpoint, then build into
+persistent user storage:
 
 ```sh
 npm install --prefix "$HOME/.cache/etaf-screensaver-renderers" \
-  butterchurn@2.6.7 butterchurn-presets@2.4.7 vanta@0.5.24 three@0.134.0
+  vanta@0.5.24 three@0.134.0
 node scripts/bake-gallery.mjs \
   --modules "$HOME/.cache/etaf-screensaver-renderers/node_modules" \
   --out "$HOME/.emacs.d/etaf-screensaver/scenes/gallery"
 ```
 
-`--list` shows the works; `--only ID,ID` builds a subset. Smaller `--width`,
+`--list` shows the works; `--only ID,ID` builds a subset.  Smaller `--width`,
 `--height` and `--seconds` overrides make review copies in a separate output
-directory. Upstream MIT notices and the original MilkDrop preset names travel
-inside each manifest. Renderers are build-time dependencies only; neither
-Node, Chrome nor an external decoder is used while the screen plays.
+directory.  Upstream attribution travels inside each manifest.  Renderers are
+build-time dependencies only; neither Node, Chrome nor an external decoder is
+used while the screen plays.
 
 ```elisp
 (load (locate-user-emacs-file "etaf-screensaver/scenes/gallery/gallery.el"))
-(setq etaf-screensaver-program
-      '(:order sequential
-        :scenes ((:pack gallery-daylight) (:pack gallery-sculpture)
-                 (:pack gallery-currents) (:pack gallery-nocturne))))
-;; Optional independent override; nil keeps each pack's suggested layout.
+(setq etaf-screensaver-program 'gallery-kept)
+;; Optional independent override; nil keeps the pack's suggested layout.
 (setq etaf-screensaver-presentation nil)
 ```
 
-Loading `gallery.el` adds its scene directory and pack definitions and loads
-its `.esr` specs. It does not enable idle mode or replace the user's program.
-Use `etaf-screensaver-start` for a preview or enable automatic mode separately.
-To remove the collection, remove the load form and its program references
-before deleting the generated directory. It is reproducible user content,
-not part of the source checkout.
+Loading `gallery.el` adds its scene directory and the `gallery-kept` pack and
+loads its `.esr` specs.  It does not enable idle mode or replace the user's
+program.  Use `etaf-screensaver-start` for a preview or enable automatic mode
+separately.  To remove the collection, remove the load form and its program
+references before deleting the generated directory.  It is reproducible user
+content, not part of the source checkout.
 
 The default bake records 26 seconds at 15 fps and crossfades its last two
 seconds into its first two. It omits those leading two seconds, producing a

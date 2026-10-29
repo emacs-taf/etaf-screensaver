@@ -4,8 +4,8 @@
 
 ;;; Commentary:
 ;;
-;; The generic layer kinds a spec can stack: life, rain, sand, particles,
-;; field and text.  Each kind registers a VALIDATE, CREATE, STEP, DRAW and
+;; The generic layer kinds a spec can stack: rain, sand, particles, field
+;; and text.  Each kind registers a VALIDATE, CREATE, STEP, DRAW and
 ;; optional RESIZE function with the DSL registry and receives
 ;; the layer plist, its own state, the engine context and the frame canvas.
 ;; Adding a new kind is one `etaf-screensaver--define-layer-kind' call; no
@@ -16,95 +16,6 @@
 (require 'cl-lib)
 (require 'etaf-screensaver-model)
 (require 'etaf-screensaver-dsl)
-
-;;; life -- Conway-style neighborhood automaton.
-
-(defun etaf-screensaver--life-count-neighbors (cells counts rows columns wrap)
-  "Fill COUNTS with live neighbor totals for CELLS, preserving edge WRAP.
-Only live cells contribute; a sparse board need not visit every dead cell's
-neighborhood.  Count all eight offsets even when wrapped edges coincide."
-  (fillarray counts 0)
-  (dotimes (row rows)
-    (dotimes (column columns)
-      (when (aref cells (+ (* row columns) column))
-        (dotimes (dy 3)
-          (dotimes (dx 3)
-            (unless (and (= dy 1) (= dx 1))
-              (let ((r (+ row (1- dy)))
-                    (c (+ column (1- dx))))
-                (when wrap
-                  (setq r (mod r rows)
-                        c (mod c columns)))
-                (when (and (>= r 0) (< r rows) (>= c 0) (< c columns))
-                  (cl-incf (aref counts (+ (* r columns) c))))))))))))
-
-(defun etaf-screensaver--life-rule (layer)
-  "Return LAYER's (BIRTH . SURVIVE) neighbor sets."
-  (let ((rule (plist-get layer :rule)))
-    (cons (or (plist-get rule :birth) '(3))
-          (or (plist-get rule :survive) '(2 3)))))
-
-(defun etaf-screensaver--life-populate (layer context)
-  "Return a fresh random field for LAYER in CONTEXT."
-  (let* ((rows (plist-get context :rows))
-         (columns (plist-get context :columns))
-         (env (etaf-screensaver--dsl-env context))
-         (density (etaf-screensaver--layer-clamp
-                   (etaf-screensaver--layer-number
-                    (etaf-screensaver--layer-property layer :density 0.25) env 0.25)
-                   0.0 1.0))
-         (random (plist-get context :random))
-         (cells (make-vector (* rows columns) nil)))
-    (dotimes (index (length cells))
-      (when (< (funcall random) density)
-        (aset cells index t)))
-    cells))
-
-(etaf-screensaver--define-layer-kind 'life
-  :validate (lambda (layer)
-              (when (and (plist-get layer :rule)
-                         (not (proper-list-p (plist-get layer :rule))))
-                (etaf-screensaver--fail "life :rule must be a plist: %S"
-                                        (plist-get layer :rule))))
-  :create (lambda (layer context)
-            (let ((cells (etaf-screensaver--life-populate layer context)))
-              (list :cells cells :next (make-vector (length cells) nil)
-                    :neighbors (make-vector (length cells) 0))))
-  :step (lambda (layer state context)
-          (let* ((etaf-screensaver--dsl-random (plist-get context :random))
-                 (rows (plist-get context :rows))
-                 (columns (plist-get context :columns))
-                 (env (etaf-screensaver--dsl-env context))
-                 (wrap (etaf-screensaver--dsl-value
-                        (etaf-screensaver--layer-property layer :wrap t) env))
-                 (rule (etaf-screensaver--life-rule layer))
-                 (cells (plist-get state :cells))
-                 (counts (plist-get state :neighbors))
-                 (next (plist-get state :next))
-                 (alive 0))
-            (etaf-screensaver--life-count-neighbors cells counts rows columns wrap)
-            (dotimes (index (length cells))
-              (let ((survives (memq (aref counts index)
-                                    (if (aref cells index) (cdr rule) (car rule)))))
-                (aset next index (and survives t))
-                (when survives (cl-incf alive))))
-            (setf (plist-get state :cells)
-                  (if (zerop alive) (etaf-screensaver--life-populate layer context)
-                    next)
-                  (plist-get state :next) cells)))
-  :draw (lambda (layer state context canvas)
-          (let* ((rows (plist-get context :rows))
-                 (columns (plist-get context :columns))
-                 (env (etaf-screensaver--dsl-env context))
-                 (character (etaf-screensaver--layer-char
-                             (etaf-screensaver--layer-property layer :char "█") env ?█))
-                 (color (etaf-screensaver--dsl-value
-                         (etaf-screensaver--layer-property layer :color nil) env))
-                 (cells (plist-get state :cells)))
-            (dotimes (row rows)
-              (dotimes (column columns)
-                (when (aref cells (+ (* row columns) column))
-                  (etaf-screensaver--canvas-draw canvas row column character color)))))))
 
 ;;; rain -- column drops with tails.
 

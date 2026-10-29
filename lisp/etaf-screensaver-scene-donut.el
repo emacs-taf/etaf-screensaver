@@ -21,10 +21,6 @@
 (defconst etaf-screensaver--donut-ramp ".,-~:;=!*#$@"
   "Luminance ramp from dark to bright.")
 
-(defconst etaf-screensaver--donut-detail
-  '((coarse . "低") (normal . "中") (fine . "高"))
-  "Sampling detail choices.")
-
 (defun etaf-screensaver--donut-samples (detail)
   "Return (THETA-STEPS . PHI-STEPS) for DETAIL."
   (pcase detail

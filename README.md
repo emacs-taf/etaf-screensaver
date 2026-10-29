@@ -93,11 +93,10 @@ works are included. Recordings use their natural duration; a mosaic page holds
 until its longest work ends, looping shorter works. Dismissal remembers the
 current work/page, not an exact frame within it.
 An optional [moving gallery](docs/manual.md#curated-moving-gallery) provides a
-rebuildable recipe for 24 distinct works, including six light compositions.
-It combines Vanta geometry/nature effects with selected MilkDrop presets,
-bakes loop crossfades and preserves attribution. Generate it once in user
-storage; playback needs no browser. Content, layout and ordering remain
-independent choices.
+rebuildable recipe for four works, including three light compositions. It
+uses Vanta geometry and nature effects, bakes loop crossfades and preserves
+attribution. Generate it once in user storage; playback needs no browser.
+Content, layout and ordering remain independent choices.
 
 See the [manual](docs/manual.md) for program composition, style packs,
 durations, frame-rate caps, repeatable seeds, custom scene files,

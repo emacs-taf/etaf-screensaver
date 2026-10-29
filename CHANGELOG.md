@@ -36,6 +36,10 @@
 - The equalizer is now a dark-page music visualizer: forty colored bars,
   white peak caps and a dim reflection under the baseline.  It keeps its
   own animation clock, so repeating the page does not restart the bars.
+- The unused `banner` layer and `life` layer are gone.  Scene packs no longer
+  accept `:theme` or `:summary`; both were validated but never read, so they
+  now fail as unknown keys instead of implying behavior.  The optional gallery
+  recipe contains only the four kept works and one `gallery-kept` pack.
 
 - Presentations run on the ETAF application runtime and require etaf 0.3.0 and
   etaf-ui 0.2.0. The scene background follows the current page through the

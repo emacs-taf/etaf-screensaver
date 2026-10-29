@@ -144,10 +144,6 @@ own face values when a later sequence changes or removes an attribute."
       (replace-regexp-in-string etaf-screensaver--ansi-sgr-regexp "" text)
     text))
 
-(defun etaf-screensaver--ansi-width (row)
-  "Return ROW's display width in cells, ignoring SGR sequences."
-  (string-width (etaf-screensaver--ansi-strip row)))
-
 (defun etaf-screensaver--ansi-features-from-parameters (parameters)
   "Classify the semicolon-separated SGR PARAMETERS string.
 Return a plist with :colors, most capable first, among `truecolor',

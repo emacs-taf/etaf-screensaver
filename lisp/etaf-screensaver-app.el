@@ -16,7 +16,6 @@
 (require 'etaf-screensaver-engine)
 (require 'etaf-screensaver-dsl)
 (require 'etaf-screensaver-layers)
-(require 'etaf-screensaver-banner)
 (require 'etaf-screensaver-loader)
 (require 'etaf-screensaver-import)
 (require 'etaf-screensaver-tte)

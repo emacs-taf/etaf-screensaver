@@ -65,11 +65,6 @@
       "purpose": "Image works never upscale, retain native size when they fit and publish every image row without stretching or omitting the final slice."
     },
     {
-      "name": "etaf-screensaver-presentation-tests-life-rules-and-resize",
-      "file": "tests/etaf-screensaver-presentation-tests.el",
-      "purpose": "Seeded Life matches a public callback reference for wrapped/clipped edges, custom rules, extinction reseeding and shrink/expansion."
-    },
-    {
       "name": "etaf-screensaver-presentation-tests-sparse-frames-clear-cells",
       "file": "tests/etaf-screensaver-presentation-tests.el",
       "purpose": "Moving sparse DSL layers clear earlier wide glyphs and colors, preserve published snapshots, and keep row geometry through shrink and expansion."
@@ -268,11 +263,6 @@
       "name": "etaf-screensaver-tests-bundled-scenes-run",
       "file": "tests/etaf-screensaver-tests.el",
       "purpose": "Every bundled scene renders and advances autonomously without workspace controls."
-    },
-    {
-      "name": "etaf-screensaver-tests-banner-layer-rotates-effects",
-      "file": "tests/etaf-screensaver-tests.el",
-      "purpose": "A banner layer rotates its effect and colour without failing."
     },
     {
       "name": "etaf-screensaver-tests-packs-play-as-configured",

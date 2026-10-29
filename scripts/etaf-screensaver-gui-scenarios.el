@@ -163,8 +163,13 @@
             (let ((status (etaf-screensaver-status)))
               (and (eq (plist-get status :scene) scene)
                    (>= (or (plist-get status :ticks) 0) 2))))))
-       '(banner donut falling-sand life matrix plasma quotes snow snow
-                tte-beams tte-synthgrid tte-blackhole))
+       '(donut falling-sand matrix plasma snow equalizer
+                tte-beams tte-synthgrid tte-blackhole tte-fireworks tte-bubbles
+                tte-ink-snow-mud tte-ink-rain tte-ink-river
+                poem-qingzhou poem-tiancai poem-lingjue
+                poem-mingyue poem-qingquan poem-genglou
+                poem-qingkong poem-chanjuan poem-caiju
+                poem-luoxia poem-ciqing))
       (list
        (etaf-screensaver-gui--action
         "reel-beams-mid"
