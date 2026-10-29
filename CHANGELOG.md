@@ -16,10 +16,11 @@
   instant instead of publishing its previous frame again, so the loop no
   longer loses one frame of motion.
 - The bundled recordings drop their blank lead-in frames and their still
-  tails (the five Terminal Text Effects imports keep only one tail frame), so
-  a loop starts and restarts with motion instead of pausing on an empty or
-  settled canvas.  `scripts/trim-recording.py` reads and writes TTEREC
-  directly and can trim that lead with `--skip-blank-lead`.
+  tails, and the five Terminal Text Effects imports gain a short fade at each
+  end so a loop starts and restarts with motion instead of pausing or cutting
+  on an empty or settled canvas.  `scripts/trim-recording.py` reads and writes
+  TTEREC directly and can trim a lead with `--skip-blank-lead`;
+  `scripts/loop-recording.py` closes a recording with a fade.
 - `scripts/plain-recording.py` is removed.  It depended on a Terminal Text
   Effects module that current releases no longer ship; paint a recording in
   one ink colour when you make it, or use the bundled poem reels.

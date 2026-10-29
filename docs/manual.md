@@ -580,6 +580,10 @@ and writes TTEREC version 1 directly, so it needs no Terminal Text Effects
 installation; import the trimmed file next.  A trimmed work loops its motion
 instead of freezing, and a reel that knows its frame count registers that
 length as its natural duration so a program plays it once before moving on.
+`scripts/loop-recording.py animation.tterec --fade 0.35` wraps a recording in
+a blank and colour fade at each end, so its last frame meets its first; use it
+when a recording begins and ends at full strength.  It writes a separate
+`.loop.tterec` file and refuses to overwrite its input.
 A paper page can use a recording already painted in one ink colour, such as
 the poem reels below; the screen does not recolor imported text.
 
