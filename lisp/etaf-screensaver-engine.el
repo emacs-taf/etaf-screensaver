@@ -18,18 +18,18 @@
 (require 'etaf-screensaver-presentation)
 (declare-function image-flush "image.c" (image &optional frame))
 
-(declare-function image-flush "image.c" (image &optional frame))
-
 (cl-defstruct (etaf-screensaver--session (:constructor etaf-screensaver--session-new))
   scene state item seed random-state columns rows window-columns window-rows
   size revision params ticks elapsed dt frame publication published-frame images runtime buffer
   children layout metrics composition-context template previous-rows transition-duration)
 
-(defun etaf-screensaver--frame-display (rows)
+(defun etaf-screensaver--frame-display (rows &optional canvas-background)
   "Project logical fragment ROWS into one compact publication string.
-Image slices and identically styled blanks become single replacing glyphs.
-Presentation backgrounds are added only to the owned publication string;
-borrowed work rows and static mat/border fragments remain unchanged."
+Image slices become single replacing glyphs.  Ordinary text, including blank
+runs, is emitted unchanged: its own face already gives it the right pixel
+width, and rescanning every changing row for blank runs costs more than the
+layout it saves.  Presentation backgrounds are added only when they differ
+from CANVAS-BACKGROUND, which the mounted canvas already paints."
   (save-match-data
     (let ((output-length 0) pieces paints)
       (cl-labels ((emit (text)
@@ -42,40 +42,24 @@ borrowed work rows and static mat/border fragments remain unchanged."
                    (frame (if fragment (etaf-screensaver--frame-fragment-text part) part))
                    (background (and fragment (etaf-screensaver--frame-fragment-background part)))
                    (output-start output-length)
-                   (position 0) (start 0) (length (length frame)))
-              (while (< position length)
-                (let* ((display (get-text-property position 'display frame))
-                       (end (if display
-                                (next-single-property-change position 'display frame length)
-                              (next-property-change position frame length))))
-                  (when (> (- end position) 1)
-                    (cond
-                     ((and (eq (car-safe (car-safe display)) 'slice)
-                           (eq (car-safe (cadr display)) 'image))
-                      (emit (substring frame start position))
-                      (emit (substring frame position (1+ position)))
-                      (setq start end))
-                     ((not (or display
-                               (get-text-property position 'composition frame)
-                               (get-text-property position 'invisible frame)))
-                      (let ((text (substring frame position end)) (offset 0) space-width)
-                        (while (string-match "  +" text offset)
-                          (let* ((from (match-beginning 0))
-                                 (to (match-end 0))
-                                 (blank (substring text from (1+ from))))
-                            ;; Background-only framing cannot change metrics.
-                            ;; Measure the source run's own face, not the default.
-                            (unless space-width
-                              (setq space-width (etaf-string-pixel-width blank)))
-                            (put-text-property
-                             0 (length blank) 'display
-                             (list 'space :width (list (* (- to from) space-width))) blank)
-                            (emit (substring frame start (+ position from)))
-                            (emit blank)
-                            (setq start (+ position to) offset to)))))))
-                  (setq position end)))
-              (emit (if (= start 0) frame (substring frame start)))
-              (when background (push (list output-start output-length background) paints)))))
+                   (length (length frame)))
+              (if (not (text-property-not-all 0 length 'display nil frame))
+                  (emit frame)
+                (let ((position 0) (start 0))
+                  (while (< position length)
+                    (let* ((display (get-text-property position 'display frame))
+                           (end (next-single-property-change position 'display frame length)))
+                      (when (and display
+                                 (eq (car-safe (car-safe display)) 'slice)
+                                 (eq (car-safe (cadr display)) 'image))
+                        (emit (substring frame start position))
+                        (emit (substring frame position (1+ position)))
+                        (setq start end))
+                      (setq position end)))
+                  (emit (if (= start 0) frame (substring frame start)))))
+              (when (and background
+                         (not (equal background canvas-background)))
+                (push (list output-start output-length background) paints)))))
         (let ((text (apply #'concat (nreverse pieces))))
           (dolist (paint paints)
             (add-face-text-property (nth 0 paint) (nth 1 paint)
@@ -188,7 +172,8 @@ Scene rows may be borrowed; publication owns any added background properties."
       (setf (etaf-screensaver--session-publication session)
             (mapcar (lambda (row)
                       (cons (or (car (pop previous)) (make-symbol "screensaver-row"))
-                            (etaf-screensaver--frame-display (list row))))
+                            (etaf-screensaver--frame-display
+                     (list row) (etaf-screensaver--session-background session))))
                     (etaf-screensaver--session-frame session))))))
 
 (defun etaf-screensaver--session-select (session item seed &optional transition)

@@ -39,6 +39,28 @@ presentation also starts a fresh idle interval when it dismisses the scene."
 
 (defvar etaf-screensaver--active nil)
 (defvar etaf-screensaver--idle-timer nil)
+
+(defconst etaf-screensaver--playback-gc-cons-threshold (* 32 1024 1024)
+  "GC threshold while a presentation is active.
+A large global threshold makes one collection pause for half a second during
+continuous playback.  A smaller threshold spread those collections into short
+pauses; the previous user value is restored when the presentation stops.")
+
+(defvar etaf-screensaver--saved-gc-cons-threshold nil
+  "User GC threshold saved by the active presentation, or nil.")
+
+(defun etaf-screensaver--begin-playback-gc ()
+  "Lower `gc-cons-threshold' for one presentation, saving the old value."
+  (unless etaf-screensaver--saved-gc-cons-threshold
+    (setq etaf-screensaver--saved-gc-cons-threshold gc-cons-threshold)
+    (setq gc-cons-threshold
+          (min gc-cons-threshold etaf-screensaver--playback-gc-cons-threshold))))
+
+(defun etaf-screensaver--end-playback-gc ()
+  "Restore the GC threshold saved by `etaf-screensaver--begin-playback-gc'."
+  (when etaf-screensaver--saved-gc-cons-threshold
+    (setq gc-cons-threshold etaf-screensaver--saved-gc-cons-threshold
+          etaf-screensaver--saved-gc-cons-threshold nil)))
 (defvar etaf-screensaver-mode nil)
 (defvar etaf-screensaver--resume nil
   "Playback position kept across dismissals of the configured program.
@@ -304,6 +326,7 @@ This is a visual screensaver, not an operating-system security lock."
     (when (active-minibuffer-window)
       (user-error "Cannot start a screensaver while the minibuffer is active"))
     (etaf-screensaver--validate-options)
+    (etaf-screensaver--begin-playback-gc)
     (let* ((tree (etaf-screensaver--compile-program (or program etaf-screensaver-program)))
            (resume (and (null program)
                         (equal (plist-get etaf-screensaver--resume :program) tree)
@@ -398,6 +421,7 @@ This is a visual screensaver, not an operating-system security lock."
         ((error quit)
          (if (and owner (eq owner etaf-screensaver--active))
              (etaf-screensaver-stop)
+           (etaf-screensaver--end-playback-gc)
            (when (buffer-live-p buffer) (kill-buffer buffer)))
          (signal (car problem) (cdr problem)))))))
 
@@ -452,7 +476,8 @@ idle watcher and rearming hook remain, waiting a fresh idle interval."
           (set-buffer (if (buffer-live-p (etaf-screensaver--presentation-origin-buffer owner))
                           (etaf-screensaver--presentation-origin-buffer owner)
                         (window-buffer (selected-window)))))
-        (etaf-screensaver--arm-idle))))
+        (etaf-screensaver--arm-idle)
+        (etaf-screensaver--end-playback-gc))))
   nil)
 
 (defun etaf-screensaver-status ()

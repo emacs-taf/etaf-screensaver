@@ -258,14 +258,15 @@ work's resize callback, without changing page order.
 
 Graphical Emacs with SVG support enlarges a text recording's subject without
 stretching pixels or changing the border/caption font. The subject is the
-nonblank cell rectangle in its final frame. Its current animated characters
-are drawn larger at the center; surrounding beams, rain and other effects keep
-playing at their native cell size. The recording's timing stays intact, and the
+nonblank cell rectangle of the last visible frame; a blank closing frame is
+ignored, so a loop that fades to paper still enlarges the settled line. Its
+current animated characters are drawn larger at the center; surrounding
+beams, rain and other effects keep playing at their native cell size. The recording's timing stays intact, and the
 enlarged subject keeps one ink colour chosen to contrast with the work
 background. For a single work, the automatic scale fills up to 95% of the work
 width and 70% of its height. Concurrent works keep their native overview
 instead of competing magnified subjects; an explicit integer scale still
-applies to every work. An empty final frame keeps native text.
+applies to every work. A recording with no visible frame keeps native text.
 
 ```elisp
 (setq etaf-screensaver-reel-text-scale 'auto) ; default, adapts on resize
@@ -276,7 +277,8 @@ Small windows bound a fixed scale too. Terminals and graphical builds without
 SVG use native text without losing content. This setting never enlarges image
 recordings and is snapshotted at start, including later pages. Stop and restart
 to apply a change. Values other than `auto` or integers 1–24 fail before window
-takeover. For recordings whose final frame is not a meaningful subject, use 1.
+takeover. For recordings whose last visible frame is not a meaningful
+subject, use 1.
 
 ## Concepts
 
@@ -760,6 +762,11 @@ stress cycles run only in batch mode, never as visible light/dark flashing.
 `make gui-transition SERVER=...` captures one normal-length day-to-night
 change and wake, then stops; inspect those captures separately from timing.
 
+- While a presentation is active, the package caps `gc-cons-threshold` at
+  32 MiB and restores the previous value on stop.  A large global threshold
+  would otherwise collect once every many seconds and freeze a continuous
+  scene for about half a second; the cap spreads that work into short pauses.
+  It is a playback-local policy, not a new global GC setting.
 - Quantize palettes and merge adjacent color runs; arbitrary per-cell colors
   cost more to publish than coherent runs.
 - Recorded reels convert SGR runs once per frame and slice cached cells on

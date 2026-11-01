@@ -291,6 +291,16 @@
           (should (> baseline 10))))
       (etaf-screensaver-stop))))
 
+(ert-deftest etaf-screensaver-tests-playback-gc-threshold-restores ()
+  "Playback bounds GC pauses and restores the caller's threshold on stop."
+  (etaf-screensaver-tests--clean
+    (let ((before (* 128 1024 1024)))
+      (let ((gc-cons-threshold before))
+        (etaf-screensaver-start 'matrix)
+        (should (< gc-cons-threshold before))
+        (etaf-screensaver-stop)
+        (should (= gc-cons-threshold before))))))
+
 (ert-deftest etaf-screensaver-tests-packs-play-as-configured ()
   "Pack items play their scenes, honor counts and reject unknown packs."
   (etaf-screensaver-tests--clean

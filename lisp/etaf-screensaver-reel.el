@@ -400,16 +400,33 @@ already shared with a published row or frozen outgoing page."
                              'display display (car run)))))
     (etaf-screensaver--reel-image-layout-rows layout)))
 
+(defun etaf-screensaver--reel-text-focus (state)
+  "Return STATE's subject bounds from its last visible frame.
+A baked loop may close on a blank frame.  The settled subject is still the
+last frame that contains text before that close, not the blank frame."
+  (or (plist-get state :text-focus)
+      (let ((index (1- (length (plist-get state :frames)))) focus)
+        (while (and (>= index 0)
+                    (null (setq focus
+                                (etaf-screensaver--glyph-focus
+                                 (car (etaf-screensaver--reel-entry state index))))))
+          (cl-decf index))
+        (if (>= index 0)
+            (progn
+              (setf (plist-get state :text-focus) focus
+                    (plist-get state :text-focus-index) index)
+              focus)
+          (setf (plist-get state :text-focus) 'empty)))))
+
 (defun etaf-screensaver--reel-text-rows (state context)
   "Render recorded text at its snapshotted scale, keeping native TTY output."
   (or
    (when (and (not (eq (plist-get state :text-scale) 1))
               (display-graphic-p) (image-type-available-p 'svg))
-     (let* ((final (car (etaf-screensaver--reel-entry
-                         state (1- (length (plist-get state :frames))))))
-            (focus (or (plist-get state :text-focus)
-                      (setf (plist-get state :text-focus)
-                            (or (etaf-screensaver--glyph-focus final) 'empty))))
+     (let* ((focus (etaf-screensaver--reel-text-focus state))
+            (final (car (etaf-screensaver--reel-entry
+                         state (or (plist-get state :text-focus-index)
+                                   (1- (length (plist-get state :frames)))))))
             (subject (unless (eq focus 'empty)
                        (or (plist-get state :glyph-subject)
                            ;; Cache in place: the key exists from creation,
@@ -577,6 +594,7 @@ A scene duration shorter than the recording loops it from the start."
           (list :kind 'text :frames frames :durations durations :ansi (plist-get data :ansi)
                 :width width :height height :index 0 :clock 0.0
                 :text-scale etaf-screensaver-reel-text-scale :text-focus nil
+                :text-focus-index nil
                 :glyph-key nil :glyph-cache nil :glyph-paints nil
                 :glyph-subject nil :subject-ink nil :cache (make-vector count nil)))))))
 

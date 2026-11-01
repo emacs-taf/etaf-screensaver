@@ -57,25 +57,22 @@ glyph projection; it cannot change font metrics or recolor a recording's
 cached strings. Only a viewport narrower than the layout joins logical
 fragments for the shared clipping operation. Short rows append blank cells;
 fitting a row that already fits does not slice or rebuild its text and image
-runs. At final publication, consecutive ordinary spaces
-with identical text properties share a single fixed-pixel space glyph. The
-width comes from a space measured with that run's face, not the default font;
-property boundaries, newlines, existing display objects and composed/invisible
-text are not merged. A fixed space occupies one glyph, so pixel-based clipping
-can cut it without counting its width once per placeholder. This projection
+runs. At final publication, ordinary text and blank runs are emitted
+unchanged; only image slices collapse to one replacing glyph. Natural spaces
+already carry the run's face width, and scanning every changing row for blank
+compression cost more allocation than the layout it saved. This projection
 never changes the logical rows used for composition or reveals. Rows and
 their fragments stay separate through composition and reveal; projection
-concatenates each row's compact glyph runs once, without copying the full
-grid and its text properties into another string. Each row has a stable
-retained Text Host in a one-line box. Publication compares immutable row
-strings and replaces only changed rows in one batched Host update, so static
-margins and borders need no repeated paragraph layout. A scene can reuse and
-mutate its own row without aliasing the last published snapshot. Resize
-commits any added row Hosts before addressing them. A page boundary copies
-outgoing rows before the old scene state is released or a new scene is
-created. The renderer handles one unit per blank run rather than per empty
-cell. Publication depends on the Runtime mount, not painted bounds: a shrink
-can clip all old glyphs, and the newly fitted rows must still replace them.
+concatenates each row's runs once, without copying the full grid and its text
+properties into another string. Each row has a stable retained Text Host in a
+one-line box. Publication compares immutable row strings and replaces only
+changed rows in one batched Host update, so static margins and borders need no
+repeated paragraph layout. A scene can reuse and mutate its own row without
+aliasing the last published snapshot. Resize commits any added row Hosts
+before addressing them. A page boundary copies outgoing rows before the old
+scene state is released or a new scene is created. Publication depends on the
+Runtime mount, not painted bounds: a shrink can clip all old glyphs, and the
+newly fitted rows must still replace them.
 
 Each scene renders its own frame text.
 Canvas cells are character vectors, so writes do not depend on UTF-8 byte
@@ -131,7 +128,8 @@ support. The loader scans `.esr` specs beside `.esc` scenes and skips a
 broken spec without disturbing the others.
 
 Text recordings retain native canvas rows for the surrounding animation.
-Their final frame supplies nonblank subject bounds, not a per-effect lookup.
+Their last visible frame supplies nonblank subject bounds, not a per-effect
+lookup; a blank closing frame from a baked loop does not hide the subject.
 Graphical SVG builds can project that subject as cached vector glyphs at a
 bounded, viewport-dependent scale. Automatic sizing applies to single-work
 pages; concurrent works retain their native overview unless a fixed scale is
@@ -148,7 +146,7 @@ for contrast with the work background, and weight/slant still come from the
 original character's face, so a colour fade does not rebuild or release a
 still-visible shape. Publication and teardown use the same image ownership
 as image reels. Terminals, missing SVG support,
-scale 1 and an empty final frame retain native text.
+scale 1 and a recording with no visible frame retain native text.
 
 Image recordings take a second path.
 The `frames` provider returns image file names and a pixel size; the reel

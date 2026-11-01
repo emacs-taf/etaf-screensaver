@@ -10,6 +10,11 @@
   "support": [],
   "cases": [
     {
+      "name": "etaf-screensaver-tests-playback-gc-threshold-restores",
+      "file": "tests/etaf-screensaver-tests.el",
+      "purpose": "Playback lowers the GC threshold for its lifetime and restores the caller value when it stops."
+    },
+    {
       "name": "etaf-screensaver-tests-repeated-page-continues",
       "file": "tests/etaf-screensaver-tests.el",
       "purpose": "A repeated page keeps the running scene state, so a single-work loop continues its animation instead of restarting it."
@@ -22,7 +27,7 @@
     {
       "name": "etaf-screensaver-reel-tests-scaled-transient-kept",
       "file": "tests/etaf-screensaver-reel-tests.el",
-      "purpose": "An enlarged recorded subject keeps transient glyphs outside its focus visible instead of blanking the work."
+      "purpose": "An enlarged recorded subject keeps transient glyphs and still finds its subject when a blank loop frame closes the recording."
     },
     {
       "name": "etaf-screensaver-tests-equalizer-color-bars",

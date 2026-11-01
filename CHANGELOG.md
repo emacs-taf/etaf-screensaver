@@ -36,6 +36,13 @@
 - The equalizer is now a dark-page music visualizer: forty colored bars,
   white peak caps and a dim reflection under the baseline.  It keeps its
   own animation clock, so repeating the page does not restart the bars.
+- A poem's settled large text now survives the blank closing frame.  Subject
+  bounds come from the last visible frame instead of the blank loop frame, so
+  the recording still enlarges the line before fading back to paper.
+- Playback caps `gc-cons-threshold` at 32 MiB while a presentation is active
+  and restores the caller's value on stop.  Continuous scenes no longer wait
+  for one long collection pause; ordinary text rows also stop rescanning every
+  blank run on each frame.
 - The unused `banner` layer and `life` layer are gone.  Scene packs no longer
   accept `:theme` or `:summary`; both were validated but never read, so they
   now fail as unknown keys instead of implying behavior.  The optional gallery

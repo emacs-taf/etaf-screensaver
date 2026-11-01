@@ -371,15 +371,24 @@
           (progn
             (etaf-screensaver-reel-tests--provider
              'reel-test-transient
-             (vector "A       " "   ETAF " "   ETAF ")
-             8 1 [1.0 1.0 1.0])
+             (vector "A       " "   ETAF " "   ETAF " "        ")
+             8 1 [1.0 1.0 1.0 1.0])
             (etaf-screensaver-register-reel
              (list :id 'reel-test-transient-text :provider 'reel-test-transient :recording file))
             (let ((buffer (etaf-screensaver-start
                            '(:scene reel-test-transient-text :duration 30))))
-              ;; The first frame's A sits left of the final subject.  It must
-              ;; stay visible while the subject is enlarged.
+              ;; The first frame's A sits left of the settled subject.  It
+              ;; must stay visible while that subject is enlarged.  The blank
+              ;; closing frame must not hide the subject bounds.
               (should (string-match-p "A" (etaf-screensaver-reel-tests--text buffer)))
+              (should
+               (etaf-screensaver-reel-tests--wait
+                (lambda ()
+                  (with-current-buffer buffer
+                    (cl-some (lambda (display)
+                               (eq (car-safe (cadr display)) 'image))
+                             (etaf-screensaver-reel-tests--displays
+                              (buffer-substring (point-min) (point-max))))))))
               (etaf-screensaver-stop)))
         (etaf-screensaver-stop)
         (delete-file file)))))
