@@ -88,8 +88,9 @@ metrics, so the four distances match on screen rather than in cells.")
 
 (defun etaf-screensaver--card-margin-columns (rows)
   "Return the column count whose pixel width matches ROWS line heights."
-  (let ((cell-width (max 1 (frame-char-width)))
-        (line-height (max 1 (frame-char-height))))
+  (let* ((metrics (ignore-errors (etaf-display-metrics)))
+         (cell-width (max 1 (or (plist-get metrics :char-width) (frame-char-width))))
+         (line-height (max 1 (or (plist-get metrics :line-height) (frame-char-height)))))
     (max 1 (round (/ (* rows line-height) (float cell-width))))))
 
 (defun etaf-screensaver--card-echo-rows ()
